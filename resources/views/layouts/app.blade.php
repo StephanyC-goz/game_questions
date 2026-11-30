@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css','resources/js/app.js'])
 </head>
-<body><div class="app-shell">
+<body class="@yield('body-class', '')"><div class="app-shell">
 <header class="topbar">
 <a class="brand" href="{{ route('home') }}"><span class="brand-mark">✦</span><span>play<span class="brand-accent">lab</span></span></a>
 <nav class="main-nav"><a href="{{ route('rooms.index') }}">Salas públicas</a>@auth<a href="{{ route('dashboard') }}">Panel</a><a href="{{ route('quizzes.index') }}">Cuestionarios</a><a href="{{ route('rooms.create') }}">Crear sala</a>@endauth</nav>

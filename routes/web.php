@@ -6,12 +6,18 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use App\Models\GameRoom;
 
 Route::get('/', fn()=>view('home'))->name('home');
 Route::get('/salas-publicas',[RoomController::class,'index'])->name('rooms.index');
 Route::get('/salas', function (Request $request) {
-    $data = $request->validate(['code' => ['required', 'string', 'size:6']]);
-    return redirect()->route('rooms.show', strtoupper($data['code']));
+    $data = $request->validate(['code' => ['required', 'string', 'regex:/^[A-Za-z0-9]{6}$/']]);
+    $code = strtoupper($data['code']);
+    if (!GameRoom::where('code', $code)->exists()) {
+        return redirect()->route('home')->withInput()->withErrors(['code' => 'No encontramos una partida con ese código. Revisa e inténtalo de nuevo.']);
+    }
+    return redirect()->route('rooms.show', $code);
 })->name('rooms.lookup');
 Route::post('/salas/unirse',[RoomController::class,'join'])->middleware('throttle:20,1')->name('rooms.join');
 Route::get('/salas/{code}',[RoomController::class,'show'])->where('code','[A-Za-z0-9]{6}')->name('rooms.show');
