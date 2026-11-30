@@ -71,3 +71,35 @@
   .play-live .answer-letter:before{left:9px;top:4px;width:13px;height:13px}
   .play-live .game-answer:nth-child(4n+2) .answer-letter:before{left:11px;top:6px;width:11px;height:11px}
 }
+
+/* Cojud workspace */
+.workspace-tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:24px;padding:5px 0}
+.workspace-tabs a{flex:0 0 auto;padding:10px 18px;font-weight:800;border-radius:9px;color:#554477;background:#f0ebfc}
+.workspace-tabs a[aria-current=page]{color:#fff;background:#6338c7}
+.workspace-tabs a:focus-visible,.workspace-quiz a:focus-visible{outline:3px solid #6e42c9;outline-offset:3px}
+.workspace-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(120deg,#351477,#6c40cf);color:#fff;padding:clamp(22px,5vw,50px);border-radius:18px;margin-bottom:30px;overflow:hidden}
+.workspace-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:#e2d5ff}
+.workspace-banner h1{font:800 clamp(28px,5vw,50px)/1.1 Outfit,sans-serif;margin:12px 0}
+.workspace-banner p{margin:0;color:#f0e8ff}
+.workspace-banner-icon{font:800 clamp(44px,10vw,110px) Outfit,sans-serif;color:#e2c9ff}
+.workspace-search{margin-bottom:30px;max-width:700px}
+.workspace-search label{font-weight:800;display:block;margin-bottom:8px}
+.workspace-search>div{display:flex;gap:10px}
+.workspace-search input{flex:1;min-width:0;border:2px solid #ded8ef;border-radius:10px;padding:12px;color:#211a35;background:#fff}
+.workspace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.workspace-quiz{background:#fff;border:1px solid #e6dff4;border-radius:15px;overflow:hidden;box-shadow:0 8px 22px #3213730c;display:flex;flex-direction:column}
+.workspace-cover{background:linear-gradient(135deg,#5631b2,#8e62e6);color:#fff;min-height:124px;display:grid;place-items:center;position:relative;font-size:52px;font-weight:800}
+.workspace-quiz:nth-child(3n+2) .workspace-cover{background:linear-gradient(135deg,#164eaa,#3887df)}
+.workspace-quiz:nth-child(3n) .workspace-cover{background:linear-gradient(135deg,#ad3a63,#df6587)}
+.workspace-cover-count{position:absolute;bottom:8px;right:8px;background:#211a357d;border-radius:6px;padding:5px 9px;font-size:12px}
+.workspace-quiz-body{padding:18px;display:flex;flex-direction:column;flex:1;gap:10px}
+.workspace-quiz h2{font:800 20px Outfit,sans-serif;margin:0;overflow-wrap:anywhere}
+.workspace-quiz p{color:#625d75;margin:0;flex:1;font-size:14px;overflow-wrap:anywhere}
+.workspace-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.practice-wrap{max-width:900px;margin:auto}
+.practice-wrap h1{font:800 28px Outfit,sans-serif;overflow-wrap:anywhere}
+.practice-wrap progress{width:100%;height:10px;accent-color:#7045df}
+.practice-wrap .btn{margin-top:12px}
+.practice-feedback{margin-top:15px}.practice-result{font-size:20px;font-weight:800}
+@media(max-width:850px){.workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.workspace-grid{grid-template-columns:1fr}.workspace-banner-icon{display:none}.workspace-tabs a{padding:9px 12px}}

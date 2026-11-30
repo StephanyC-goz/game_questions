@@ -8,8 +8,11 @@ use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Models\GameRoom;
+use App\Http\Controllers\WorkspaceController;
 
 Route::get('/', fn()=>view('home'))->name('home');
+Route::get('/explorar/{section}', [WorkspaceController::class,'index'])->whereIn('section',['discover','learn','present','make'])->name('workspace');
+Route::get('/practicar/{quiz}', [WorkspaceController::class,'practice'])->name('workspace.practice');
 Route::get('/salas-publicas',[RoomController::class,'index'])->name('rooms.index');
 Route::get('/salas', function (Request $request) {
     $data = $request->validate(['code' => ['required', 'string', 'regex:/^[A-Za-z0-9]{6}$/']]);
