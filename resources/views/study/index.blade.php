@@ -2,25 +2,25 @@
 @section('title','Estudiar | Cojud')
 @section('body-class','discover-page study-page')
 @section('content')
-<section class="study-intro">
+<section class="study-intro cojud-hero"><div>
   <span class="discover-overline">COJUD · ESTUDIA A TU RITMO</span>
   <h1>Aprende más, a tu manera</h1>
   <p>Lee, mira, memoriza y resuelve ejercicios. Convierte cualquier tema en una oportunidad para aprender.</p>
-</section>
+</div><img src="{{ asset('cojud-hero.svg') }}" class="hero-mascot" alt=""></section>
 <section class="discover-section">
   <div class="discover-heading"><h2>Empieza a estudiar en un minuto</h2></div>
   <div class="study-actions">
-    <a class="study-action study-orange" href="{{ route('study.create') }}"><span aria-hidden="true">＋</span><div><strong>Crea tu material</strong><small>Apuntes, fichas y problemas propios</small><b>Crear nuevo →</b></div></a>
-    <a class="study-action study-purple" href="{{ route('study',['format'=>'cards']) }}"><span aria-hidden="true">▤</span><div><strong>Fichas de memoria</strong><small>Recuerda los conceptos a tu ritmo</small><b>Ver fichas →</b></div></a>
-    <a class="study-action study-blue" href="{{ route('study',['format'=>'video']) }}"><span aria-hidden="true">▶</span><div><strong>Aprende con videos</strong><small>Explicaciones audiovisuales</small><b>Ver lecciones →</b></div></a>
-    <a class="study-action study-green" href="{{ route('study',['format'=>'exercises']) }}"><span aria-hidden="true">∑</span><div><strong>Resuelve problemas</strong><small>Practica y comprueba tus resultados</small><b>Ver ejercicios →</b></div></a>
+    <a class="study-action study-orange" href="{{ route('study.create') }}"><span class="action-icon"><x-cojud-icon name="create"/></span><div><strong>Crea tu material</strong><small>Apuntes, fichas y problemas propios</small><b>Crear nuevo →</b></div></a>
+    <a class="study-action study-purple" href="{{ route('study',['format'=>'cards']) }}"><span class="action-icon"><x-cojud-icon name="cards"/></span><div><strong>Fichas de memoria</strong><small>Recuerda los conceptos a tu ritmo</small><b>Ver fichas →</b></div></a>
+    <a class="study-action study-blue" href="{{ route('study',['format'=>'video']) }}"><span class="action-icon"><x-cojud-icon name="video"/></span><div><strong>Aprende con videos</strong><small>Explicaciones audiovisuales</small><b>Ver lecciones →</b></div></a>
+    <a class="study-action study-green" href="{{ route('study',['format'=>'exercises']) }}"><span class="action-icon"><x-cojud-icon name="math"/></span><div><strong>Resuelve problemas</strong><small>Practica y comprueba tus resultados</small><b>Ver ejercicios →</b></div></a>
   </div>
 </section>
 <section class="discover-section">
   <div class="discover-heading"><h2>Explora por materia</h2><a href="{{ route('study') }}">Todas las materias</a></div>
   <div class="discover-scroll study-subjects">
     @foreach(\App\Models\StudyLesson::SUBJECTS as $key=>$label)
-    <a class="study-subject study-color-{{ $loop->index%6 }}" href="{{ route('study',['subject'=>$key]) }}"><span aria-hidden="true">{{ ['∑','⚗','Aa','◎','◷','{ }','⌘','▣','✎','✿','✦'][$loop->index] }}</span><strong>{{ $label }}</strong><small>{{ $counts[$key]??0 }} lecciones</small></a>
+    <a class="study-subject study-color-{{ $loop->index%6 }}" href="{{ route('study',['subject'=>$key]) }}"><x-cojud-icon :name="['math','science','language','globe','clock','code','network','screen','book','art','spark'][$loop->index]" class="subject-icon"/><strong>{{ $label }}</strong><small>{{ $counts[$key]??0 }} lecciones</small></a>
     @endforeach
   </div>
 </section>

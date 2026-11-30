@@ -2,14 +2,14 @@
 @section('title','Presentar | Cojud')
 @section('body-class','discover-page present-page')
 @section('content')
-<section class="study-intro"><span class="discover-overline">COJUD · PRESENTA Y CONECTA</span><h1>Haz que tus ideas cobren vida</h1><p>Presenta tus diapositivas, organiza partidas en vivo y convierte una clase o reunión en una experiencia participativa.</p></section>
+<section class="study-intro cojud-hero"><div><span class="discover-overline">COJUD · PRESENTA Y CONECTA</span><h1>Haz que tus ideas cobren vida</h1><p>Presenta tus diapositivas, organiza partidas en vivo y convierte una clase o reunión en una experiencia participativa.</p></div><img src="{{ asset('cojud-hero.svg') }}" class="hero-mascot" alt=""></section>
 <section class="discover-section">
 <div class="discover-heading"><h2>Herramientas rápidas para empezar</h2></div>
 <div class="study-actions">
-<a class="study-action study-orange" href="{{ route('present.create') }}"><span aria-hidden="true">＋</span><div><strong>Crea una presentación</strong><small>Diapositivas, imágenes y notas</small><b>Crear nueva →</b></div></a>
-<a class="study-action study-blue" href="{{ route('present.create',['mode'=>'pdf']) }}"><span aria-hidden="true">▤</span><div><strong>Importa una presentación</strong><small>Sube un PDF de PowerPoint u otro editor</small><b>Importar PDF →</b></div></a>
-<a class="study-action study-purple" href="{{ route('present.create',['mode'=>'canva']) }}"><span aria-hidden="true">C</span><div><strong>Presenta con Canva</strong><small>Guarda un enlace a tu diseño</small><b>Vincular diseño →</b></div></a>
-<a class="study-action study-green" href="{{ route('rooms.create') }}"><span aria-hidden="true">▶</span><div><strong>Inicia una partida</strong><small>Comparte el código y juega en vivo</small><b>Crear sala →</b></div></a>
+<a class="study-action study-orange" href="{{ route('present.create') }}"><span class="action-icon"><x-cojud-icon name="screen"/></span><div><strong>Crea una presentación</strong><small>Diapositivas, imágenes y notas</small><b>Crear nueva →</b></div></a>
+<a class="study-action study-blue" href="{{ route('present.create',['mode'=>'pdf']) }}"><span class="action-icon"><x-cojud-icon name="file"/></span><div><strong>Importa una presentación</strong><small>Sube un PDF de PowerPoint u otro editor</small><b>Importar PDF →</b></div></a>
+<a class="study-action study-purple" href="{{ route('present.create',['mode'=>'canva']) }}"><span class="action-icon"><x-cojud-icon name="art"/></span><div><strong>Presenta con Canva</strong><small>Guarda un enlace a tu diseño</small><b>Vincular diseño →</b></div></a>
+<a class="study-action study-green" href="{{ route('rooms.create') }}"><span class="action-icon"><x-cojud-icon name="game"/></span><div><strong>Inicia una partida</strong><small>Comparte el código y juega en vivo</small><b>Crear sala →</b></div></a>
 </div></section>
 @auth
 <section class="discover-section" id="mis-presentaciones"><div class="discover-heading"><h2>Mis presentaciones</h2><a href="{{ route('present.create') }}">＋ Nueva presentación</a></div>
@@ -28,7 +28,7 @@
 <section class="discover-section"><div class="discover-heading"><h2>Presenta en clase, en reuniones o con amigos</h2><a href="{{ route('discover') }}">Explorar más contenido →</a></div>
 <div class="discover-scroll study-subjects">
 @foreach(\App\Models\Quiz::AUDIENCES as $key=>$label)
-<a class="study-subject study-color-{{ $loop->index%6 }}" href="{{ route('present',['audience'=>$key]) }}"><span aria-hidden="true">{{ ['✦','✎','▤','▣','♧','▥'][$loop->index] }}</span><strong>{{ $label }}</strong><small>Ver cuestionarios</small></a>
+<a class="study-subject study-color-{{ $loop->index%6 }}" href="{{ route('present',['audience'=>$key]) }}"><x-cojud-icon :name="['people','book','school','screen','game','people'][$loop->index]" class="subject-icon"/><strong>{{ $label }}</strong><small>Ver cuestionarios</small></a>
 @endforeach
 </div></section>
 @foreach($groups as $audience=>$items)

@@ -1,3 +1,5 @@
+const avatarFiles={"🎮":"gamer","🚀":"rocket","🦊":"fox","🐼":"panda","🐸":"frog","🐯":"tiger","🦄":"unicorn","🐙":"octopus","🤖":"robot","🐱":"cat","👾":"alien","🦉":"owl"};
+function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img class="cojud-avatar" width="40" height="40" src="/avatars/'+file+'.svg" alt="">';}
 (() => {
   const root = document.getElementById('game-app');
   if (!root) return;
@@ -93,7 +95,7 @@
   function leaderboard(items) {
     if (!items?.length) return '<p class="muted">Todavía no hay participantes.</p>';
     return '<div class="leaderboard-list">' + items.map(item =>
-      '<div class="leaderboard-item"><b>' + item.position + '</b><span>' + esc(item.avatar) +
+      '<div class="leaderboard-item"><b>' + item.position + '</b><span>' + avatarMarkup(item.avatar) +
       '</span><strong>' + esc(item.name) + '</strong><em>' +
       Number(item.score || 0).toLocaleString('es-PE') + '</em></div>'
     ).join('') + '</div>';
@@ -116,7 +118,7 @@
       '<p>Comparte este código con tus participantes.</p><div class="big-code">' + esc(state.code) +
       '</div></div><h3>Participantes conectados</h3><div class="participant-grid">' +
       (state.participants || []).map(participant =>
-        '<div class="participant-chip"><span>' + esc(participant.avatar) + '</span>' + esc(participant.name) + '</div>'
+        '<div class="participant-chip"><span>' + avatarMarkup(participant.avatar) + '</span>' + esc(participant.name) + '</div>'
       ).join('') + '</div>' +
       (host
         ? '<div class="form-actions" style="margin-top:22px">' +

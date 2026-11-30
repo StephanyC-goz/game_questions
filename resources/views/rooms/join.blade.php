@@ -12,12 +12,7 @@
         <input type="hidden" name="code" value="{{ $room->code }}">
         <label for="display-name">Tu apodo</label>
         <input id="display-name" name="display_name" maxlength="40" value="{{ old('display_name',auth()->user()->name ?? '') }}" required placeholder="Escribe tu nombre" autocomplete="nickname">
-        <label for="avatar">Elige tu avatar</label>
-        <select id="avatar" name="avatar">
-            @foreach(['🎮','🚀','🦊','🐼','🐸','🐯','🦄','🐙','🤖','🐱','👾'] as $avatar)
-            <option value="{{ $avatar }}" @selected(old('avatar','🎮')===$avatar)>{{ $avatar }}</option>
-            @endforeach
-        </select>
+        <fieldset class="avatar-picker"><legend>Elige tu avatar</legend>@foreach(\App\Http\Controllers\CommunityController::AVATARS as $avatar)<label class="avatar-choice"><input type="radio" name="avatar" value="{{ $avatar }}" @checked(old('avatar','🎮')===$avatar)><x-cojud-avatar :avatar="$avatar" :label="'Avatar '.$avatar"/></label>@endforeach</fieldset>
         @if($room->visibility==='private' && $room->password_hash)
         <label for="room-password">Contraseña de sala</label>
         <input id="room-password" type="password" name="password" required autocomplete="off">
