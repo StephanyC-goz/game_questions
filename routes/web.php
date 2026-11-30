@@ -11,6 +11,7 @@ use App\Models\GameRoom;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\StudyController;
+use App\Http\Controllers\PresentController;
 
 Route::get('/', fn()=>view('home'))->name('home');
 Route::get('/explorar/discover', [DiscoverController::class,'index'])->name('discover');
@@ -25,6 +26,18 @@ Route::middleware('auth')->group(function(){
     Route::delete('/estudio/{lesson}',[StudyController::class,'destroy'])->name('study.destroy');
 });
 Route::get('/estudio/{lesson}',[StudyController::class,'show'])->whereNumber('lesson')->name('study.show');
+Route::get('/explorar/present',[PresentController::class,'index'])->name('present');
+Route::middleware('auth')->group(function(){
+    Route::get('/presentaciones/crear',[PresentController::class,'create'])->name('present.create');
+    Route::post('/presentaciones',[PresentController::class,'store'])->name('present.store');
+    Route::get('/presentaciones/{presentation}/editar',[PresentController::class,'edit'])->name('present.edit');
+    Route::get('/presentaciones/{presentation}/pdf',[PresentController::class,'pdf'])->name('present.pdf');
+    Route::get('/presentaciones/{presentation}',[PresentController::class,'show'])->whereNumber('presentation')->name('present.show');
+    Route::put('/presentaciones/{presentation}',[PresentController::class,'update'])->name('present.update');
+    Route::delete('/presentaciones/{presentation}',[PresentController::class,'destroy'])->name('present.destroy');
+    Route::get('/informes/{room}',[PresentController::class,'report'])->name('present.report');
+    Route::get('/informes/{room}/csv',[PresentController::class,'csv'])->name('present.csv');
+});
 Route::get('/explorar/{section}', [WorkspaceController::class,'index'])->whereIn('section',['discover','learn','present','make'])->name('workspace');
 Route::get('/practicar/{quiz}', [WorkspaceController::class,'practice'])->name('workspace.practice');
 Route::get('/salas-publicas',[RoomController::class,'index'])->name('rooms.index');

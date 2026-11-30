@@ -11,8 +11,8 @@
 <body class="@yield('body-class', '')"><div class="app-shell">
 <header class="topbar">
 <a class="brand" href="{{ route('home') }}"><span class="brand-mark">✦</span><span>Co<span class="brand-accent">jud</span></span></a>
-<nav class="main-nav" aria-label="Navegación principal"><a class="nav-discover" href="{{ route('discover') }}" @if(request()->routeIs('discover*')) aria-current="page" @endif>✦ Descubrir</a><a class="nav-learn" href="{{ route('workspace','learn') }}">▤ Estudiar</a><a class="nav-present" href="{{ route('workspace','present') }}">▶ Presentar</a><a class="nav-create" href="{{ route('workspace','make') }}">＋ Crear</a><a class="nav-join" href="{{ route('home') }}">▦ Unirse</a>@auth<a href="{{ route('dashboard') }}">Mi panel</a>@endauth</nav>
-@if(request()->routeIs('discover*') && !request()->routeIs('discover.favorite'))
+<nav class="main-nav" aria-label="Navegación principal"><a class="nav-discover" href="{{ route('discover') }}" @if(request()->routeIs('discover*')) aria-current="page" @endif>✦ Descubrir</a><a class="nav-learn" href="{{ route('workspace','learn') }}">▤ Estudiar</a><a class="nav-present" href="{{ route('present') }}" @if(request()->routeIs('present*')) aria-current="page" @endif>▶ Presentar</a><a class="nav-create" href="{{ route('workspace','make') }}">＋ Crear</a><a class="nav-join" href="{{ route('home') }}">▦ Unirse</a>@auth<a href="{{ route('dashboard') }}">Mi panel</a>@endauth</nav>
+@if((request()->routeIs('discover*') || request()->routeIs('study*') || request()->routeIs('present*')) && !request()->routeIs('discover.favorite'))
 <form class="discover-global-search" method="GET" action="{{ route('discover') }}"><input name="q" aria-label="Buscar contenido público" placeholder="Buscar contenido público" maxlength="100" value="{{ request('q') }}"><button type="submit" aria-label="Buscar">⌕</button></form>
 @endif
 <div class="nav-actions">@auth
