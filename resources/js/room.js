@@ -22,6 +22,7 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
   let feedbackText = '';
   let feedbackCorrect = null;
   let finishedCelebrated = false;
+  let useDouble=false;
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -101,9 +102,14 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
     ).join('') + '</div>';
   }
 
+  function modeStats(){
+    const teams=(state.teams||[]).map(t=>'<p><strong>'+esc(t.name)+'</strong> · '+Number(t.score)+' puntos</p>').join('');
+    const progress=(state.progress||[]).map(p=>'<div class="mode-progress"><strong>'+esc(p.name)+'</strong> '+(state.mode==='survival'?'❤️ '+Number(p.lives):'<progress max="'+Math.max(1,Number(state.total_questions))+'" value="'+Number(p.correct)+'"></progress> '+Number(p.correct))+'</div>').join('');
+    return teams+progress;
+  }
   function side() {
     return '<aside class="game-panel game-side"><h3>🏆 Clasificación</h3>' +
-      leaderboard(state.leaderboard || []) +
+      modeStats() + leaderboard(state.leaderboard || []) +
       '<hr><h3>👥 Participantes</h3><p class="muted">' +
       (state.participants?.length || 0) + ' conectados</p></aside>';
   }
@@ -118,13 +124,13 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
       '<p>Comparte este código con tus participantes.</p><div class="big-code">' + esc(state.code) +
       '</div></div><h3>Participantes conectados</h3><div class="participant-grid">' +
       (state.participants || []).map(participant =>
-        '<div class="participant-chip"><span>' + avatarMarkup(participant.avatar) + '</span>' + esc(participant.name) + '</div>'
+        '<div class="participant-chip"><span>' + avatarMarkup(participant.avatar) + '</span>' + esc(participant.name) + (participant.team?' <small>'+ (participant.team==='blue'?'🔵 Azul':'🩷 Rosa')+'</small>':'') + ' '+esc(participant.reaction||'')+(host?'<button type="button" class="btn btn-outline btn-sm" data-kick="'+Number(participant.id)+'" aria-label="Retirar jugador">×</button>':'')+'</div>'
       ).join('') + '</div>' +
       (host
         ? '<div class="form-actions" style="margin-top:22px">' +
           postForm(cfg.startUrl, '🚀 Iniciar partida') +
           postForm(cfg.finishUrl, 'Finalizar', 'btn btn-danger-ghost') + '</div>'
-        : '<p class="notice notice-info">Esperando que el anfitrión inicie la partida...</p>') +
+        : '<p class="notice notice-info">Esperando que el anfitrión inicie la partida...</p><div class="lobby-reactions">'+['🎉','👍','🔥','❤️'].map(r=>'<button class="btn btn-outline" data-react="'+r+'">'+r+'</button>').join('')+'</div>') +
       '</section>' + side() + '</div>';
   }
 
@@ -132,7 +138,7 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
     if (answerSubmitted || host) return;
     answerSubmitted = true;
     try {
-      const result = await post(cfg.answerUrl, { option_ids: optionIds });
+      const result = await post(cfg.answerUrl, { option_ids: optionIds,double:useDouble });
       feedbackText = '✓ Respuesta registrada. Espera la revelación.';
       tone(550);
     } catch (error) {
@@ -154,7 +160,8 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
     const question = state.question;
     if (!question) return renderLobby();
 
-    const answered = host || state.my_answer || answerSubmitted;
+    const eliminated=state.mode==='survival'&&state.my_lives===0;
+    const answered = host || state.my_answer || answerSubmitted || eliminated;
     const started = state.started_at ? new Date(state.started_at).getTime() : Date.now();
     const elapsed = Math.max(0, (Date.now() - started) / 1000);
     const limit = Number(question.time_limit || 20);
@@ -176,6 +183,8 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
       '<div class="timer-ring" style="--timer-progress:' + Math.min(100, remaining / limit * 100) + '%"><span>' +
       remaining + '</span></div><h2 class="question-title">' + esc(question.text) + '</h2>' + media(question) +
       (isMultiple ? '<p class="helper-text">Selecciona todas las alternativas correctas y confirma tu respuesta.</p>' : '') +
+      (eliminated?'<p class="notice notice-info">Sin vidas. Sigue mirando la partida.</p>':state.my_lives!==null?'<p>❤️ Vidas: '+Number(state.my_lives)+'</p>':'')+
+      (!answered && state.my_double_available?'<button type="button" data-double class="btn btn-outline" aria-pressed="'+useDouble+'">⚡ '+(useDouble?'Doble puntos activado':'Activar doble puntos')+'</button>':'')+
       '<div class="answer-grid">' + choices + '</div>' +
       (isMultiple && !answered
         ? '<button class="btn btn-primary btn-block" type="button" data-submit-multiple style="margin-top:14px">Confirmar respuestas</button>'
@@ -240,10 +249,10 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
       [top[1], top[0], top[2]].map((participant, index) => participant
         ? '<div class="podium-place ' + (index === 1 ? 'first' : '') + '"><div style="font-size:30px">' +
           (index === 1 ? '🏆' : index === 0 ? '🥈' : '🥉') + '</div><strong>' +
-          esc(participant.name) + '</strong><small>' +
+          avatarMarkup(participant.avatar) + ' ' + esc(participant.name) + '</strong><small>' +
           Number(participant.score || 0).toLocaleString('es-PE') + ' puntos</small></div>'
         : '<div></div>').join('') +
-      '</div><h3>Ranking final</h3>' + leaderboard(state.leaderboard || []) +
+      '</div>'+modeStats()+'<h3>Ranking final individual</h3>' + leaderboard(state.leaderboard || []) +
       '<a class="btn btn-outline" href="/">Volver al inicio</a></section>';
 
     if (!finishedCelebrated) {
@@ -265,7 +274,7 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
       if (nextKey !== lastStateKey) {
         clearInterval(timer);
         seconds = null;
-        selectedMultiple.clear();
+        selectedMultiple.clear();useDouble=false;
         answerSubmitted = Boolean(next.my_answer);
         feedbackText = '';
         feedbackCorrect = null;
@@ -293,6 +302,9 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
   }
 
   stage.addEventListener('click', async event => {
+    const power=event.target.closest('[data-double]');if(power){useDouble=!useDouble;power.setAttribute('aria-pressed',String(useDouble));power.textContent=useDouble?'⚡ Doble puntos activado':'⚡ Activar doble puntos';return;}
+    const kick=event.target.closest('[data-kick]');if(kick&&host){if(confirm('¿Retirar a este jugador?'))try{await post(cfg.kickUrl.replace('/0','/'+Number(kick.dataset.kick)));await refresh();}catch(e){alert(e.message);}return;}
+    const reaction=event.target.closest('[data-react]');if(reaction){try{await post(cfg.reactUrl,{reaction:reaction.dataset.react});await refresh();}catch(e){alert(e.message);}return;}
     const answer = event.target.closest('[data-option]');
     if (answer) {
       if (!state || state.phase !== 'question' || host || state.my_answer || answerSubmitted) return;

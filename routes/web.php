@@ -71,6 +71,8 @@ Route::get('/salas', function (Request $request) {
 Route::post('/salas/unirse',[RoomController::class,'join'])->middleware('throttle:20,1')->name('rooms.join');
 Route::get('/salas/{code}',[RoomController::class,'show'])->where('code','[A-Za-z0-9]{6}')->name('rooms.show');
 Route::get('/salas/{code}/estado',[RoomController::class,'state'])->middleware('throttle:120,1')->name('rooms.state');
+Route::post('/salas/{code}/reaccion',[RoomController::class,'react'])->middleware('throttle:20,1')->name('rooms.react');
+Route::post('/salas/{code}/retirar/{player}',[RoomController::class,'kick'])->middleware('auth')->name('rooms.kick');
 Route::post('/salas/{code}/responder',[RoomController::class,'answer'])->middleware('throttle:30,1')->name('rooms.answer');
 
 Route::middleware('guest')->group(function(){
