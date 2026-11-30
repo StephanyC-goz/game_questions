@@ -12,6 +12,7 @@ use App\Http\Controllers\WorkspaceController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\StudyController;
 use App\Http\Controllers\PresentController;
+use App\Http\Controllers\MakeController;
 
 Route::get('/', fn()=>view('home'))->name('home');
 Route::get('/explorar/discover', [DiscoverController::class,'index'])->name('discover');
@@ -37,6 +38,14 @@ Route::middleware('auth')->group(function(){
     Route::delete('/presentaciones/{presentation}',[PresentController::class,'destroy'])->name('present.destroy');
     Route::get('/informes/{room}',[PresentController::class,'report'])->name('present.report');
     Route::get('/informes/{room}/csv',[PresentController::class,'csv'])->name('present.csv');
+});
+Route::get('/explorar/make',[MakeController::class,'index'])->name('make');
+Route::middleware('auth')->group(function(){
+    Route::get('/crear/editor',[MakeController::class,'editor'])->name('make.editor');
+    Route::get('/crear/editor/{quiz}',[MakeController::class,'edit'])->name('make.edit');
+    Route::post('/crear/editor',[MakeController::class,'save'])->name('make.save');
+    Route::put('/crear/editor/{quiz}',[MakeController::class,'save'])->name('make.update');
+    Route::post('/crear/generar',[MakeController::class,'generate'])->middleware('throttle:3,1')->name('make.generate');
 });
 Route::get('/explorar/{section}', [WorkspaceController::class,'index'])->whereIn('section',['discover','learn','present','make'])->name('workspace');
 Route::get('/practicar/{quiz}', [WorkspaceController::class,'practice'])->name('workspace.practice');
