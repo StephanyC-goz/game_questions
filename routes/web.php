@@ -63,6 +63,7 @@ Route::middleware('auth')->group(function(){
  Route::get('/recompensas',[StudentController::class,'rewards'])->name('student.rewards');
  Route::post('/recompensas/mision/{mission}',[StudentController::class,'claim'])->name('student.claim');
  Route::post('/recompensas/comprar/{item}',[StudentController::class,'buy'])->name('student.buy');
+ Route::post('/recompensas/equipar/{item}',[StudentController::class,'equip'])->name('student.equip');
  Route::get('/aulas',[StudentController::class,'classes'])->name('student.classes');
  Route::post('/aulas',[StudentController::class,'createClass'])->name('student.createClass');
  Route::post('/aulas/unirse',[StudentController::class,'joinClass'])->middleware('throttle:10,1')->name('student.joinClass');

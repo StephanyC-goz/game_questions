@@ -162,9 +162,9 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
 
     const eliminated=state.mode==='survival'&&state.my_lives===0;
     const answered = host || state.my_answer || answerSubmitted || eliminated;
-    const started = state.started_at ? new Date(state.started_at).getTime() : Date.now();
-    const elapsed = Math.max(0, (Date.now() - started) / 1000);
     const limit = Number(question.time_limit || 20);
+    const started = Date.now()-(limit-Number(state.remaining_seconds??limit))*1000;
+    const elapsed = Math.max(0, (Date.now() - started) / 1000);
     const remaining = Math.max(0, Math.ceil(limit - elapsed));
     const isMultiple = question.type === 'multiple_choice';
 
@@ -191,7 +191,7 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
         : '') +
       '<p id="answer-feedback" class="muted" style="margin-top:15px">' +
       (state.my_answer || answerSubmitted
-        ? (feedbackText || '✓ Respuesta registrada. ¡Buena suerte!')
+        ? esc(feedbackText || '✓ Respuesta registrada. ¡Buena suerte!')
         : (host ? 'Vista del anfitrión. Controla el avance de la partida.' : 'Selecciona tu respuesta antes de que termine el tiempo.')) +
       '</p>' +
       (host ? '<div class="form-actions" style="margin-top:18px">' + postForm(cfg.revealUrl, 'Revelar respuesta') + '</div>' : '') +
@@ -303,11 +303,11 @@ function avatarMarkup(value){const file=avatarFiles[value]||'gamer';return '<img
 
   stage.addEventListener('click', async event => {
     const power=event.target.closest('[data-double]');if(power){useDouble=!useDouble;power.setAttribute('aria-pressed',String(useDouble));power.textContent=useDouble?'⚡ Doble puntos activado':'⚡ Activar doble puntos';return;}
-    const kick=event.target.closest('[data-kick]');if(kick&&host){if(confirm('¿Retirar a este jugador?'))try{await post(cfg.kickUrl.replace('/0','/'+Number(kick.dataset.kick)));await refresh();}catch(e){alert(e.message);}return;}
+    const kick=event.target.closest('[data-kick]');if(kick&&host){if(confirm('¿Retirar a este jugador?'))try{await post(cfg.kickUrl.replace(/\/0$/,'/'+Number(kick.dataset.kick)));await refresh();}catch(e){alert(e.message);}return;}
     const reaction=event.target.closest('[data-react]');if(reaction){try{await post(cfg.reactUrl,{reaction:reaction.dataset.react});await refresh();}catch(e){alert(e.message);}return;}
     const answer = event.target.closest('[data-option]');
     if (answer) {
-      if (!state || state.phase !== 'question' || host || state.my_answer || answerSubmitted) return;
+      if (!state || state.phase !== 'question' || host || state.my_answer || answerSubmitted || (state.mode==='survival'&&state.my_lives===0)) return;
       const optionId = Number(answer.dataset.option);
       if (state.question?.type === 'multiple_choice') {
         if (selectedMultiple.has(optionId)) selectedMultiple.delete(optionId);

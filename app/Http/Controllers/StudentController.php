@@ -20,8 +20,9 @@ class StudentController {
  }
  public function rewards(Request $r){
   $id=$r->user()->id;$missions=$this->missions($id);$coins=DB::table('cojud_wallets')->where('user_id',$id)->value('coins')??0;
+  $equipped=DB::table('cojud_wallets')->where('user_id',$id)->value('equipped');
   $claimed=DB::table('cojud_claims')->where('user_id',$id)->where('day',now()->toDateString())->pluck('mission')->all();
-  $owned=DB::table('cojud_items')->where('user_id',$id)->pluck('item')->all();return view('student.rewards',compact('missions','coins','claimed','owned'));
+  $owned=DB::table('cojud_items')->where('user_id',$id)->pluck('item')->all();return view('student.rewards',compact('missions','coins','claimed','owned','equipped'));
  }
  public function claim(Request $r,string $mission){
   $id=$r->user()->id;$m=$this->missions($id)[$mission]??null;abort_unless($m&&$m[1]>=$m[2],422,'Misión incompleta.');
@@ -42,6 +43,10 @@ class StudentController {
    DB::table('cojud_wallets')->where('user_id',$id)->decrement('coins',$product[1]);
    DB::table('cojud_items')->insert(['user_id'=>$id,'item'=>$item]);
   });return back()->with('success','Marco desbloqueado.');
+ }
+ public function equip(Request $r,string $item){
+  $id=$r->user()->id;abort_unless(isset(self::ITEMS[$item])&&DB::table('cojud_items')->where(['user_id'=>$id,'item'=>$item])->exists(),403);
+  DB::table('cojud_wallets')->where('user_id',$id)->update(['equipped'=>$item]);return back()->with('success','Marco equipado.');
  }
  public function classes(Request $r){
   $id=$r->user()->id;$classes=DB::table('cojud_classes')->where('user_id',$id)->orWhereIn('id',DB::table('cojud_class_members')->where('user_id',$id)->select('class_id'))->get();
@@ -73,7 +78,7 @@ class StudentController {
  }
  public function tools(Request $r){
   $notes=$r->user()?DB::table('cojud_notes')->where('user_id',$r->user()->id)->value('body'):null;
-  $errors=$r->user()?GameAnswer::whereHas('participant',fn($q)=>$q->where('user_id',$r->user()->id))->where('is_correct',false)->whereHas('room',fn($q)=>$q->where('status','finished'))->with('question')->latest('answered_at')->limit(20)->get():collect();
+  $errors=$r->user()?GameAnswer::whereHas('participant',fn($q)=>$q->where('user_id',$r->user()->id))->where('is_correct',false)->whereHas('room',fn($q)=>$q->where('status','finished'))->with('question.options')->latest('answered_at')->limit(20)->get():collect();
   return view('student.tools',compact('notes','errors'));
  }
  public function notes(Request $r){

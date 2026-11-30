@@ -4,7 +4,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
  public function up():void {
-  Schema::create('cojud_wallets',function(Blueprint $t){$t->foreignId('user_id')->primary()->constrained()->cascadeOnDelete();$t->unsignedInteger('coins')->default(0);});
+  Schema::create('cojud_wallets',function(Blueprint $t){$t->foreignId('user_id')->primary()->constrained()->cascadeOnDelete();$t->unsignedInteger('coins')->default(0);$t->string('equipped',30)->nullable();});
   Schema::create('cojud_claims',function(Blueprint $t){$t->foreignId('user_id')->constrained()->cascadeOnDelete();$t->date('day');$t->string('mission',30);$t->primary(['user_id','day','mission']);});
   Schema::create('cojud_items',function(Blueprint $t){$t->foreignId('user_id')->constrained()->cascadeOnDelete();$t->string('item',30);$t->primary(['user_id','item']);});
   Schema::create('cojud_classes',function(Blueprint $t){$t->id();$t->foreignId('user_id')->constrained()->cascadeOnDelete();$t->string('name',100);$t->string('code',24)->unique();$t->timestamps();});

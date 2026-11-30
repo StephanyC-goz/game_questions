@@ -5,26 +5,41 @@
 <div class="practice-wrap">
 <a class="back-link" href="{{ route('workspace','learn') }}">← Volver a Aprender</a>
 <h1>{{ $quiz->title }}</h1>
-<section class="game-panel" id="practice-stage" aria-label="Práctica individual"></section>
+<div class="form-card practice-modes"><label>Modo individual<select id="practice-mode"><option value="normal">Repaso libre</option><option value="exam">Simulacro de examen</option><option value="escape">Escape: desbloquea preguntas</option><option value="memory">Memoria: relaciona preguntas y respuestas</option></select></label><button class="btn btn-primary" id="practice-restart">Comenzar modo</button><p id="practice-clock" role="status"></p></div><section class="game-panel" id="practice-stage" aria-label="Práctica individual"></section>
 <noscript>Activa JavaScript para practicar.</noscript>
 </div>
 <script>
 (() => {
     const questions = {{ \Illuminate\Support\Js::from($questions) }};
     const stage = document.getElementById('practice-stage');
-    let index = 0, score = 0;
+    let index = 0, score = 0, mode='normal', deadline=0, clock=null, mistakes=[];
     const el = (tag, text, cls) => {
         const node = document.createElement(tag);
         if(text !== undefined) node.textContent = text;
         if(cls) node.className = cls;
         return node;
     };
+    function begin(){clearInterval(clock);index=0;score=0;mistakes=[];mode=document.getElementById('practice-mode').value;document.getElementById('practice-clock').textContent='';
+      if(mode==='memory'){memory();return;}
+      if(mode==='exam'){deadline=Date.now()+Math.max(60,questions.length*30)*1000;clock=setInterval(()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));document.getElementById('practice-clock').textContent='Tiempo restante: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(clock);index=questions.length;render();}},250);}
+      render();
+    }
+    function memory(){
+      stage.replaceChildren();const sample=questions.slice(0,6);if(!sample.length){stage.append(el('p','Sin preguntas.'));return;}
+      const cards=sample.flatMap((q,i)=>[{id:i,text:q.text,kind:'Pregunta'},{id:i,text:q.options.filter(o=>o.correct).map(o=>o.text).join(' / '),kind:'Respuesta'}]);
+      for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+      let selected=null,matched=0,locked=false;const status=el('p','Encuentra las parejas.','muted'),grid=el('div',undefined,'memory-grid');stage.append(el('h2','Juego de memoria'),status,grid);
+      cards.forEach((card,i)=>{const b=el('button','?','memory-card');b.type='button';b.onclick=()=>{if(locked||b.disabled||selected?.i===i)return;b.textContent=card.kind+': '+card.text;if(!selected){selected={i,b,card};return;}const previous=selected;selected=null;if(previous.card.id===card.id){b.disabled=previous.b.disabled=true;b.classList.add('matched');previous.b.classList.add('matched');matched++;status.textContent=matched===sample.length?'¡Todas las parejas encontradas!':matched+' de '+sample.length+' parejas';}else{locked=true;setTimeout(()=>{previous.b.textContent='?';b.textContent='?';locked=false;},1300);}};grid.append(b);});
+    }
+    document.getElementById('practice-restart').onclick=begin;
     function render() {
         stage.replaceChildren();
         if (index >= questions.length) {
             stage.append(el('h2','¡Práctica completada!','question-title'), el('p',score+' de '+questions.length+' respuestas correctas','practice-result'));
+            clearInterval(clock);
+            if(mistakes.length){const review=el('details');review.append(el('summary','Revisar errores'));mistakes.forEach(q=>review.append(el('h3',q.text),el('p',q.options.filter(o=>o.correct).map(o=>o.text).join(', ')),el('p',q.explanation||'')));stage.append(review);}
             const again = el('button','Volver a practicar','btn btn-primary');
-            again.onclick = () => { index=0; score=0; render(); };
+            again.onclick = begin;
             stage.append(again);
             return;
         }
@@ -62,7 +77,9 @@
             checked=true;
             const correct=q.options.filter(o=>o.correct).map(o=>o.id);
             const ok=correct.length===selected.size&&correct.every(id=>selected.has(id));
-            if(ok)score++;
+            if(mode==='escape'&&!ok){checked=false;selected.clear();buttons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});confirm.disabled=true;feedback.replaceChildren(el('p','Cerradura bloqueada. Vuelve a intentarlo.'));return;}
+            if(ok)score++;else mistakes.push(q);
+            if(mode==='exam'){index++;render();return;}
             buttons.forEach((button,i)=>{button.disabled=true;button.classList.remove('selected');button.classList.add(q.options[i].correct?'correct-answer':'wrong-answer');});
             confirm.remove();
             feedback.append(el('strong',ok?'¡Correcto!':'Revisa la respuesta correcta.'),el('p',q.explanation||'Respuesta: '+q.options.filter(o=>o.correct).map(o=>o.text).join(', ')));
@@ -71,7 +88,7 @@
             feedback.append(next);next.focus();
         }
     }
-    render();
+    begin();
 })();
 </script>
 @endsection

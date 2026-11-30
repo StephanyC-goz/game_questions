@@ -157,6 +157,7 @@ class RoomController
                 ];
             }
         }
+        $data['remaining_seconds']=$room->status==='running' && $room->question_phase==='question' && $room->question_started_at && isset($data['question']) ? max(0, (int)ceil($data['question']['time_limit'] - $room->question_started_at->diffInSeconds(now()))) : null;
         $data['leaderboard']=($room->status==='running' && $room->question_phase==='question' ? collect() : $room->participants)->take(10)->values()->map(fn($p,$i)=>['position'=>$i+1,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]);
         if($room->status!=='running'||$room->question_phase!=='question'){
             if($room->mode==='teams')$data['teams']=collect(['blue','pink'])->map(fn($team)=>['name'=>$team==='blue'?'Equipo azul':'Equipo rosa','score'=>$room->participants->where('team',$team)->sum('score')])->values();
@@ -164,6 +165,8 @@ class RoomController
                 $counts=$room->answers()->where('is_correct',true)->selectRaw('game_participant_id, count(*) as total')->groupBy('game_participant_id')->pluck('total','game_participant_id');
                 $through=$room->status==='lobby'?0:min(count($room->question_order??[]),$room->current_question_index+1);
                 $data['progress']=$room->participants->map(fn($p)=>['name'=>$p->display_name,'correct'=>(int)($counts[$p->id]??0),'lives'=>max(0,3-$through+(int)($counts[$p->id]??0))])->values();
+                $ranked=$room->participants->sortBy([fn($a,$b)=>((int)($counts[$b->id]??0))<=>((int)($counts[$a->id]??0)),['score','desc'],['id','asc']])->values();
+                if($room->mode==='race'||$room->mode==='survival')$data['leaderboard']=$ranked->take(10)->map(fn($p,$i)=>['position'=>$i+1,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]);
             }
         }
         return response()->json($data)->header('Cache-Control','private, no-store');
@@ -209,6 +212,7 @@ class RoomController
     {
         $room=$this->findRoom($code);$this->authorizeHost($room);
         abort_unless($room->status==='lobby',409);
+        if(in_array($room->mode,['duel','teams'],true)&&$room->participants()->where('kicked',false)->count()<2)throw \Illuminate\Validation\ValidationException::withMessages(['mode'=>'Se necesitan al menos dos jugadores.']);
         abort_unless(GameRoom::whereKey($room->id)->where('status','lobby')->update(['status'=>'running','question_phase'=>'question','current_question_index'=>0,'started_at'=>now(),'question_started_at'=>now(),'question_closed_at'=>null]),409);
         return back()->with('success','¡Partida iniciada!');
     }
