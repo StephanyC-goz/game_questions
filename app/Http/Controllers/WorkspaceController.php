@@ -10,14 +10,7 @@ class WorkspaceController
 {
     private function available()
     {
-        return Quiz::query()->where('is_published', true)->whereHas('questions')
-            ->where(function ($query) {
-                $query->where('is_template', true);
-                if (auth()->check()) {
-                    $query->orWhere('user_id', auth()->id());
-                    if (auth()->user()->role === 'admin') $query->orWhereRaw('1 = 1');
-                }
-            });
+        return Quiz::query()->availableTo(auth()->user());
     }
 
     public function index(Request $request, string $section): View

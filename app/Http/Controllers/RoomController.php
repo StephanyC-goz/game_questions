@@ -28,9 +28,7 @@ class RoomController
     public function create(): View
     {
         $user=Auth::user();
-        $quizzes=Quiz::query()->where('is_published',true)
-            ->when(($user->role ?? '')!=='admin',fn($q)=>$q->where(fn($s)=>$s->where('user_id',$user->id)->orWhere('is_template',true)))
-            ->withCount('questions')->having('questions_count','>',0)->orderBy('title')->get();
+        $quizzes=Quiz::query()->availableTo($user)->withCount('questions')->orderBy('title')->get();
         return view('rooms.create',compact('quizzes'));
     }
 
@@ -43,7 +41,7 @@ class RoomController
         ]);
         $quiz=Quiz::with('questions.options')->findOrFail($data['quiz_id']);
         abort_unless($quiz->is_published,403);
-        abort_unless($quiz->user_id===Auth::id() || $quiz->is_template || (Auth::user()->role ?? '')==='admin',403);
+        abort_unless($quiz->user_id===Auth::id() || $quiz->is_template || $quiz->is_listed || (Auth::user()->role ?? '')==='admin',403);
         abort_if($quiz->questions->isEmpty(),422,'Agrega preguntas antes de crear una sala.');
         $questionIds=$quiz->questions->pluck('id')->all();
         if($quiz->randomize_questions) shuffle($questionIds);

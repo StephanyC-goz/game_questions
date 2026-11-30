@@ -11,7 +11,10 @@
 <body class="@yield('body-class', '')"><div class="app-shell">
 <header class="topbar">
 <a class="brand" href="{{ route('home') }}"><span class="brand-mark">✦</span><span>Co<span class="brand-accent">jud</span></span></a>
-<nav class="main-nav" aria-label="Navegación principal"><a href="{{ route('workspace','discover') }}">Descubrir</a><a href="{{ route('workspace','learn') }}">Aprender</a><a href="{{ route('workspace','present') }}">Presentar</a><a href="{{ route('workspace','make') }}">Crear</a>@auth<a href="{{ route('dashboard') }}">Mi panel</a>@endauth</nav>
+<nav class="main-nav" aria-label="Navegación principal"><a class="nav-discover" href="{{ route('discover') }}" @if(request()->routeIs('discover*')) aria-current="page" @endif>✦ Descubrir</a><a class="nav-learn" href="{{ route('workspace','learn') }}">▤ Estudiar</a><a class="nav-present" href="{{ route('workspace','present') }}">▶ Presentar</a><a class="nav-create" href="{{ route('workspace','make') }}">＋ Crear</a><a class="nav-join" href="{{ route('home') }}">▦ Unirse</a>@auth<a href="{{ route('dashboard') }}">Mi panel</a>@endauth</nav>
+@if(request()->routeIs('discover*') && !request()->routeIs('discover.favorite'))
+<form class="discover-global-search" method="GET" action="{{ route('discover') }}"><input name="q" aria-label="Buscar contenido público" placeholder="Buscar contenido público" maxlength="100" value="{{ request('q') }}"><button type="submit" aria-label="Buscar">⌕</button></form>
+@endif
 <div class="nav-actions">@auth
 <span class="user-chip"><span class="avatar-dot">{{ mb_substr(auth()->user()->name,0,1) }}</span><span>{{ auth()->user()->name }}</span>@if((auth()->user()->role ?? '')==='admin')<span class="admin-tag">ADMIN</span>@endif</span>
 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-ghost btn-sm">Salir</button></form>

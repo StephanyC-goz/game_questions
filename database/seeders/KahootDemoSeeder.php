@@ -16,7 +16,7 @@ class KahootDemoSeeder extends Seeder
         $admin->forceFill(['role'=>'admin'])->save();
         $quiz = Quiz::firstOrCreate(['user_id'=>$admin->id,'title'=>'Evaluación de Sistemas Operativos'],[
             'description'=>'Banco de demostración: 40 preguntas con seis alternativas y distractores.',
-            'time_limit_seconds'=>20,'randomize_questions'=>true,'randomize_answers'=>true,'is_published'=>true,'is_template'=>true,
+            'time_limit_seconds'=>20,'randomize_questions'=>true,'randomize_answers'=>true,'is_published'=>true,'is_template'=>true,'category'=>'tecnologia','tags'=>'sistemas operativos, linux, windows','is_listed'=>true,
         ]);
         if ($quiz->questions()->exists()) return;
         $items=json_decode(file_get_contents(__DIR__.'/data/sample_questions.json'),true,512,JSON_THROW_ON_ERROR);
