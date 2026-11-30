@@ -14,6 +14,7 @@ use App\Http\Controllers\StudyController;
 use App\Http\Controllers\PresentController;
 use App\Http\Controllers\MakeController;
 use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\StudentController;
 
 Route::get('/', fn()=>view('home'))->name('home');
 Route::get('/explorar/discover', [DiscoverController::class,'index'])->name('discover');
@@ -56,6 +57,19 @@ Route::middleware('auth')->group(function(){
  Route::get('/administracion',[CommunityController::class,'admin'])->name('community.admin');
  Route::post('/administracion/reportes/{report}',[CommunityController::class,'moderate'])->name('community.moderate');
  Route::post('/estudio/{lesson}/progreso',[CommunityController::class,'progress'])->middleware('throttle:60,1')->name('study.progress');
+});
+Route::get('/herramientas',[StudentController::class,'tools'])->name('student.tools');
+Route::middleware('auth')->group(function(){
+ Route::get('/recompensas',[StudentController::class,'rewards'])->name('student.rewards');
+ Route::post('/recompensas/mision/{mission}',[StudentController::class,'claim'])->name('student.claim');
+ Route::post('/recompensas/comprar/{item}',[StudentController::class,'buy'])->name('student.buy');
+ Route::get('/aulas',[StudentController::class,'classes'])->name('student.classes');
+ Route::post('/aulas',[StudentController::class,'createClass'])->name('student.createClass');
+ Route::post('/aulas/unirse',[StudentController::class,'joinClass'])->middleware('throttle:10,1')->name('student.joinClass');
+ Route::get('/aulas/{id}',[StudentController::class,'showClass'])->whereNumber('id')->name('student.class');
+ Route::post('/aulas/{id}/actividad',[StudentController::class,'assign'])->whereNumber('id')->name('student.assign');
+ Route::post('/herramientas/apuntes',[StudentController::class,'notes'])->name('student.notes');
+ Route::post('/herramientas/tutor',[StudentController::class,'tutor'])->middleware('throttle:3,1')->name('student.tutor');
 });
 Route::get('/explorar/{section}', [WorkspaceController::class,'index'])->whereIn('section',['discover','learn','present','make'])->name('workspace');
 Route::get('/practicar/{quiz}', [WorkspaceController::class,'practice'])->name('workspace.practice');

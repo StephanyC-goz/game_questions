@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title','Aula | Cojud')
+@section('content')
+<a href="{{ route('student.classes') }}">← Mis aulas</a><h1>{{ $class->name }}</h1>
+@if($owner)<div class="form-card"><h2>Invitación privada</h2><code>{{ $class->code }}</code><p>Comparte solo con tus estudiantes.</p></div><form class="form-card" method="POST" action="{{ route('student.assign',$class->id) }}">@csrf<h2>Asignar actividad</h2><label>Título<input name="title" maxlength="160" required></label><label>Cuestionario público<select name="quiz_id" required>@foreach($quizzes as $q)<option value="{{ $q->id }}">{{ $q->title }}</option>@endforeach</select></label><label>Fecha de entrega<input type="date" name="due"></label><button class="btn btn-primary">Asignar</button></form>@endif
+<section class="discover-section"><h2>Actividades</h2><div class="discover-grid">@forelse($assignments as $a)<article class="form-card"><h3>{{ $a->title }}</h3><p>{{ $a->due?'Entrega: '.$a->due:'Sin fecha límite' }}</p><a class="btn btn-primary" href="{{ route('workspace.practice',$a->quiz_id) }}">Practicar</a></article>@empty<p>No hay actividades.</p>@endforelse</div></section><section class="form-card"><h2>Integrantes</h2>@foreach($members as $name)<p>{{ $name }}</p>@endforeach</section>
+@endsection

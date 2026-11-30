@@ -7,7 +7,7 @@
   <h1>Aprende más, a tu manera</h1>
   <p>Lee, mira, memoriza y resuelve ejercicios. Convierte cualquier tema en una oportunidad para aprender.</p>
 </div><img src="{{ asset('cojud-hero.svg') }}" class="hero-mascot" alt=""></section>
-<section class="discover-section">
+<section class="discover-section"><a class="quick-card" href="{{ route('student.tools') }}"><span class="quick-icon" style="background:#FFD166"><x-cojud-icon name="clock"/></span><span><strong>Laboratorio de estudio</strong><small>Pomodoro, calculadora, apuntes y tutor IA</small></span><span class="quick-arrow">→</span></a></section><section class="discover-section">
   <div class="discover-heading"><h2>Empieza a estudiar en un minuto</h2></div>
   <div class="study-actions">
     <a class="study-action study-orange" href="{{ route('study.create') }}"><span class="action-icon"><x-cojud-icon name="create"/></span><div><strong>Crea tu material</strong><small>Apuntes, fichas y problemas propios</small><b>Crear nuevo →</b></div></a>
