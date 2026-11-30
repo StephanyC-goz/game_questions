@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','Crear sala | PlayLab')
+@section('title','Crear sala | Cojud')
 @section('content')
 <div class="page-heading"><div><span class="eyebrow">PREPARA TU PARTIDA</span><h1>Crear una sala</h1><p class="muted">Elige un cuestionario y decide cómo podrán unirse los participantes.</p></div></div>
 <form class="form-card form-wide" method="POST" action="{{ route('rooms.store') }}">@csrf

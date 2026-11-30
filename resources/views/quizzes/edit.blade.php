@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','Editar cuestionario | PlayLab')
+@section('title','Editar cuestionario | Cojud')
 @section('content')
 <div class="page-heading"><div><span class="eyebrow">CONFIGURACIÓN</span><h1>{{ $quiz->title }}</h1><p class="muted">{{ $quiz->questions()->count() }} preguntas</p></div><a class="btn btn-primary" href="{{ route('questions.create',$quiz) }}">＋ Agregar pregunta</a></div>
 <form class="form-card form-wide" method="POST" action="{{ route('quizzes.update',$quiz) }}">@csrf @method('PUT')

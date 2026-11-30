@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','Nuevo cuestionario | PlayLab')
+@section('title','Nuevo cuestionario | Cojud')
 @section('content')
 <div class="page-heading"><div><span class="eyebrow">NUEVO CONTENIDO</span><h1>Crear cuestionario</h1><p class="muted">Dale un nombre y configura la partida.</p></div></div>
 <form class="form-card form-wide" method="POST" action="{{ route('quizzes.store') }}">@csrf

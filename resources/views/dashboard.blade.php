@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','Panel | PlayLab')
+@section('title','Panel | Cojud')
 @section('content')
 <div class="page-heading"><div><span class="eyebrow">TU ESPACIO DE JUEGO</span><h1>¡Hola, {{ auth()->user()->name }}! 👋</h1><p class="muted">Prepara tu próxima partida o continúa creando contenido.</p></div><a class="btn btn-primary" href="{{ route('rooms.create') }}">＋ Crear sala</a></div>
 <div class="stats-grid"><article class="stat-card"><span>Cuestionarios</span><strong>{{ $quizzes }}</strong><small>En tu biblioteca</small></article><article class="stat-card"><span>Salas creadas</span><strong>{{ $rooms }}</strong><small>Historial de partidas</small></article><article class="stat-card"><span>Salas activas</span><strong>{{ $activeRooms }}</strong><small>Esperando o jugando</small></article></div>

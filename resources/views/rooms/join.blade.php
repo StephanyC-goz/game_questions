@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title','Unirse a '.$room->title.' | PlayLab')
+@section('title','Unirse a '.$room->title.' | Cojud')
 @section('body-class','play-entry')
 @section('content')
 <section class="play-join-screen" aria-labelledby="join-title">
-    <div class="play-entry-brand" aria-label="PlayLab"><span aria-hidden="true">✦</span> play<span>lab</span></div>
+    <div class="play-entry-brand" aria-label="Cojud"><span aria-hidden="true">✦</span> Co<span>jud</span></div>
     <h1 id="join-title">Elige tu apodo</h1>
     <p class="play-entry-subtitle">{{ $room->title }} · {{ $room->quiz->title }}</p>
     <form class="play-entry-card play-nickname-card" method="POST" action="{{ route('rooms.join') }}">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Cuestionarios | PlayLab')
+@section('title', 'Cuestionarios | Cojud')
 
 @section('content')
     <div class="page-heading">

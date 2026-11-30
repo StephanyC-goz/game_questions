@@ -230,7 +230,7 @@
     const top = (state.leaderboard || []).slice(0, 3);
     stage.innerHTML = '<section class="game-panel" style="text-align:center"><span class="eyebrow">PARTIDA FINALIZADA</span>' +
       '<h1 style="font:800 38px Outfit,sans-serif">¡Tenemos ganadores!</h1>' +
-      '<p class="muted">Gracias por participar en PlayLab.</p><div class="podium">' +
+      '<p class="muted">Gracias por participar en Cojud.</p><div class="podium">' +
       [top[1], top[0], top[2]].map((participant, index) => participant
         ? '<div class="podium-place ' + (index === 1 ? 'first' : '') + '"><div style="font-size:30px">' +
           (index === 1 ? '🏆' : index === 0 ? '🥈' : '🥉') + '</div><strong>' +

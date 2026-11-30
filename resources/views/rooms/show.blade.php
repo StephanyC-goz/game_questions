@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title',$room->title.' | PlayLab')
+@section('title',$room->title.' | Cojud')
 @section('body-class','play-live')
 @section('content')
 <div id="game-app" class="game-shell" data-room-code="{{ $room->code }}" data-is-host="{{ $isHost?'1':'0' }}" data-state-url="{{ route('rooms.state',$room->code) }}" data-answer-url="{{ route('rooms.answer',$room->code) }}" data-start-url="{{ route('rooms.start',$room->code) }}" data-reveal-url="{{ route('rooms.reveal',$room->code) }}" data-next-url="{{ route('rooms.next',$room->code) }}" data-finish-url="{{ route('rooms.finish',$room->code) }}">
