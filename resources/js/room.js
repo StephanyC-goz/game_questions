@@ -142,6 +142,12 @@
     await refresh();
   }
 
+  function media(question) {
+    if(!question.media_url||!question.media_type||!question.media_alt)return '';
+    try{const url=new URL(question.media_url);if(url.protocol!=='https:')return '';
+      return '<p><a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="'+esc(url.href)+'">Abrir recurso: '+esc(question.media_alt)+'</a></p>';
+    }catch(_){return '';}
+  }
   function renderQuestion() {
     const question = state.question;
     if (!question) return renderLobby();
@@ -166,7 +172,7 @@
       '<span class="pill pill-purple">PREGUNTA ' + (state.current_index + 1) + ' / ' + state.total_questions + '</span>' +
       '<span class="muted">' + esc(question.category || 'General') + '</span></div>' +
       '<div class="timer-ring" style="--timer-progress:' + Math.min(100, remaining / limit * 100) + '%"><span>' +
-      remaining + '</span></div><h2 class="question-title">' + esc(question.text) + '</h2>' +
+      remaining + '</span></div><h2 class="question-title">' + esc(question.text) + '</h2>' + media(question) +
       (isMultiple ? '<p class="helper-text">Selecciona todas las alternativas correctas y confirma tu respuesta.</p>' : '') +
       '<div class="answer-grid">' + choices + '</div>' +
       (isMultiple && !answered
@@ -202,7 +208,7 @@
 
     stage.innerHTML = '<div class="game-grid"><section class="game-panel">' +
       '<span class="pill pill-green">RESPUESTA REVELADA</span><h2 class="question-title">' +
-      esc(question.text) + '</h2><div class="answer-grid">' +
+      esc(question.text) + '</h2>' + media(question) + '<div class="answer-grid">' +
       options.map((option, index) => {
         const isCorrect = correct.has(Number(option.id));
         return '<div class="game-answer ' + (isCorrect ? 'correct-answer' : 'wrong-answer') + '">' +

@@ -110,7 +110,7 @@ class RoomController
         }
 
         if($participant) $participant->forceFill(['last_seen_at'=>now()])->save();
-        $room->load(['participants'=>fn($q)=>$q->orderByDesc('score')->orderBy('id')]);
+        $room->load(['participants'=>fn($q)=>$room->status==='running'&&$room->question_phase==='question'?$q->orderBy('id'):$q->orderByDesc('score')->orderBy('id')]);
         $data=[
             'code'=>$room->code,'title'=>$room->title,'status'=>$room->status,'phase'=>$room->question_phase,
             'current_index'=>$room->current_question_index,'total_questions'=>count($room->question_order ?? []),
@@ -129,6 +129,7 @@ class RoomController
                     : false;
                 $data['question']=[
                     'text'=>$question->question_text,'category'=>$question->category,'type'=>$question->question_type,
+                    'media_url'=>$question->media_url,'media_type'=>$question->media_type,'media_alt'=>$question->media_alt,
                     'time_limit'=>$question->time_limit_seconds ?: $room->quiz->time_limit_seconds,
                     'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
                 ];
@@ -140,6 +141,7 @@ class RoomController
                 $options=QuestionOption::whereIn('id',$order)->get()->keyBy('id');
                 $data['question']=[
                     'text'=>$question->question_text,'category'=>$question->category,'type'=>$question->question_type,
+                    'media_url'=>$question->media_url,'media_type'=>$question->media_type,'media_alt'=>$question->media_alt,
                     'explanation'=>$question->explanation,
                     'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
                     'correct_option_ids'=>$question->options()->where('is_correct',true)->pluck('id'),
@@ -220,7 +222,7 @@ class RoomController
         return back()->with('success','Partida finalizada.');
     }
 
-    private function findRoom(string $code): GameRoom { return GameRoom::with(['quiz.questions.options'])->where('code',Str::upper($code))->firstOrFail(); }
+    private function findRoom(string $code): GameRoom { return GameRoom::with('quiz')->where('code',Str::upper($code))->firstOrFail(); }
     private function isHost(GameRoom $room): bool { return Auth::check() && ((int)Auth::id()===(int)$room->host_id || (Auth::user()->role ?? '')==='admin'); }
     private function authorizeHost(GameRoom $room): void { abort_unless($this->isHost($room),403); }
     private function participantFor(GameRoom $room): ?GameParticipant

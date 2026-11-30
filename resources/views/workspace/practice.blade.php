@@ -33,6 +33,7 @@
         const progress = el('progress');
         progress.max=questions.length; progress.value=index+1; progress.setAttribute('aria-label','Progreso');
         stage.append(progress,el('h2',q.text,'question-title'));
+        if(q.media_url&&q.media_type&&q.media_alt){try{const url=new URL(q.media_url);if(url.protocol==='https:'){const link=el('a','Abrir recurso: '+q.media_alt,'btn btn-outline');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';stage.append(link);}}catch(_){}}
         const multiple = q.type==='multiple_choice';
         stage.append(el('p',multiple?'Selecciona todas las respuestas correctas.':'Selecciona una respuesta.','muted'));
         const grid=el('div',undefined,'answer-grid'), buttons=[];

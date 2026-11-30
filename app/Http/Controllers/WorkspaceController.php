@@ -36,6 +36,7 @@ class WorkspaceController
                 'text' => $question->question_text,
                 'type' => $question->question_type,
                 'explanation' => $question->explanation,
+                'media_url'=>$question->media_url,'media_type'=>$question->media_type,'media_alt'=>$question->media_alt,
                 'options' => $question->options->map(fn ($option) => [
                     'id' => $option->id, 'text' => $option->option_text, 'correct' => (bool) $option->is_correct,
                 ])->values()->all(),

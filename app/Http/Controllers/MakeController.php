@@ -41,7 +41,7 @@ class MakeController {
     private function fromQuiz(Quiz $quiz): array {
         $quiz->load('questions.options');
         $data=array_merge($this->emptyData(),$quiz->only(['title','description','category','level','audience','tags','time_limit_seconds','randomize_questions','randomize_answers','is_listed','is_published']));
-        $data['questions']=$quiz->questions->map(fn($q)=>['text'=>$q->question_text,'type'=>$q->question_type,'category'=>$q->category,'explanation'=>$q->explanation,'time'=>$q->time_limit_seconds,'points'=>$q->points,'options'=>$q->options->pluck('option_text')->values()->all(),'correct'=>$q->options->values()->filter(fn($o)=>$o->is_correct)->keys()->values()->all()])->values()->all();
+        $data['questions']=$quiz->questions->map(fn($q)=>['text'=>$q->question_text,'type'=>$q->question_type,'category'=>$q->category,'explanation'=>$q->explanation,'time'=>$q->time_limit_seconds,'points'=>$q->points,'media_url'=>$q->media_url,'media_type'=>$q->media_type,'media_alt'=>$q->media_alt,'options'=>$q->options->pluck('option_text')->values()->all(),'correct'=>$q->options->values()->filter(fn($o)=>$o->is_correct)->keys()->values()->all()])->values()->all();
         return $data;
     }
     public function editor(Request $request) {
@@ -80,12 +80,14 @@ class MakeController {
             'questions'=>['present','array','max:100'],'questions.*.text'=>['required','string','max:2000'],
             'questions.*.type'=>['required','in:single_choice,multiple_choice,true_false'],'questions.*.category'=>['nullable','string','max:100'],
             'questions.*.explanation'=>['nullable','string','max:2000'],'questions.*.time'=>['nullable','integer','min:5','max:300'],
+            'questions.*.media_url'=>['nullable','url:https','max:2048'],'questions.*.media_type'=>['nullable','in:image,video,audio'],'questions.*.media_alt'=>['nullable','string','max:200'],
             'questions.*.points'=>['required','integer','min:100','max:5000'],'questions.*.options'=>['required','array','min:2','max:6'],
             'questions.*.options.*'=>['required','string','max:500'],'questions.*.correct'=>['required','array','min:1','max:6'],'questions.*.correct.*'=>['required','integer','min:0','max:5'],
         ])->validate();
         if($data['is_published']&&!count($data['questions']))throw ValidationException::withMessages(['questions'=>'Agrega al menos una pregunta antes de publicar.']);
         foreach($data['questions'] as $i=>$q){
             $correct=array_unique(array_map('intval',$q['correct']));
+            if(!empty($q['media_url'])&&(empty($q['media_type'])||!filled($q['media_alt']??null)))throw ValidationException::withMessages(['questions'=>'Indica el tipo y descripción del recurso de la pregunta '.($i+1).'.']);
             if(!array_is_list($q['options'])||max($correct)>=count($q['options'])||($q['type']!=='multiple_choice'&&count($correct)!==1)||($q['type']==='true_false'&&count($q['options'])!==2))
                 throw ValidationException::withMessages(['questions'=>'Revisa las alternativas y respuestas correctas de la pregunta '.($i+1).'.']);
         }
@@ -97,7 +99,7 @@ class MakeController {
                 $quiz->update($data);$quiz->questions()->delete();
             }else $quiz=Quiz::create($data+['user_id'=>$request->user()->id,'is_template'=>false]);
             foreach(array_values($questions) as $i=>$q){
-                $question=$quiz->questions()->create(['category'=>$q['category']??'General','question_text'=>$q['text'],'question_type'=>$q['type'],'explanation'=>$q['explanation']??null,'time_limit_seconds'=>$q['time']??null,'points'=>$q['points'],'position'=>$i+1]);
+                $question=$quiz->questions()->create(['category'=>$q['category']??'General','question_text'=>$q['text'],'question_type'=>$q['type'],'explanation'=>$q['explanation']??null,'time_limit_seconds'=>$q['time']??null,'points'=>$q['points'],'media_url'=>$q['media_url']??null,'media_type'=>$q['media_type']??null,'media_alt'=>$q['media_alt']??null,'position'=>$i+1]);
                 foreach(array_values($q['options']) as $j=>$option)$question->options()->create(['option_text'=>$option,'is_correct'=>in_array($j,array_map('intval',$q['correct']),true),'position'=>$j+1]);
             }return $quiz;
         });

@@ -1,10 +1,10 @@
 (() => {
  const $=id=>document.getElementById(id), root=$('make-data');if(!root)return;
  const initial=JSON.parse(root.textContent);let data=initial;
- const draftKey='cojud.editor.'+location.pathname+location.search+'.'+initial.title;
+ const draftKey='cojud.editor.'+$('make-config').dataset.user+'.'+location.pathname+location.search+'.'+initial.title;
  try{const old=JSON.parse($('make-old').textContent);if(old){const parsed=JSON.parse(old);if(parsed&&Array.isArray(parsed.questions))data=parsed;}}catch(_){}
  try{const saved=localStorage.getItem(draftKey);if(saved&&!JSON.parse($('make-old').textContent)&&confirm('Hay un borrador local sin guardar. ¿Recuperarlo?')){const restored=JSON.parse(saved);if(restored&&Array.isArray(restored.questions))data=restored;}else if(saved)localStorage.removeItem(draftKey);}catch(_){}
- const blank=()=>({text:'',type:'single_choice',category:'General',explanation:'',time:null,points:1000,options:['','','',''],correct:[]});
+ const blank=()=>({text:'',type:'single_choice',category:'General',explanation:'',time:null,points:1000,media_url:'',media_type:'',media_alt:'',options:['','','',''],correct:[]});
  const normalize=q=>({...blank(),...q,options:Array.isArray(q.options)?q.options.slice(0,6):['',''],correct:Array.isArray(q.correct)?q.correct.map(Number):[]});
  data.questions=(data.questions||[]).map(normalize);let current=0,dirty=false,previewIndex=0;
  if(!data.questions.length&&!initial.title&&!JSON.parse($('make-old').textContent))data.questions.push(blank());
@@ -24,8 +24,8 @@
  ['duplicate-question','delete-question','move-up','move-down'].forEach(id=>$(id).disabled=!q);
  $('move-up').disabled=!q||current===0;$('move-down').disabled=!q||current===data.questions.length-1;
  if(!q)return;$('question-number').textContent='PREGUNTA '+(current+1)+' DE '+data.questions.length;
- ['text','type','category','explanation','time','points'].forEach(k=>$('question-'+k).value=q[k]??'');options();}
- ['text','category','explanation','time','points'].forEach(k=>{$('question-'+k).oninput=e=>{if(!active())return;active()[k]=['time','points'].includes(k)?(e.target.value===''?null:Number(e.target.value)):e.target.value;dirty=true;if(k==='text')list();};});
+ ['text','type','category','explanation','time','points','media_url','media_type','media_alt'].forEach(k=>$('question-'+k).value=q[k]??'');options();}
+ ['text','category','explanation','time','points','media_url','media_type','media_alt'].forEach(k=>{$('question-'+k).oninput=e=>{if(!active())return;active()[k]=['time','points'].includes(k)?(e.target.value===''?null:Number(e.target.value)):e.target.value;dirty=true;if(k==='text')list();};});
  $('question-type').onchange=e=>{const q=active();q.type=e.target.value;if(q.type==='true_false'){q.options=['Verdadero','Falso'];q.correct=q.correct.filter(i=>i<2).slice(0,1);}else if(q.type==='single_choice')q.correct=q.correct.slice(0,1);dirty=true;options();};
  $('add-option').onclick=()=>{if(active().options.length<6){active().options.push('');dirty=true;options();}};
  function addQuestions(items){if(data.questions.length===1&&data.questions[0].text===''&&data.questions[0].options.every(x=>!x))data.questions=[];const start=data.questions.length;const available=100-start;const added=items.slice(0,available).map(normalize);data.questions.push(...added);if(added.length){current=start;dirty=true;render();}return added.length;}
@@ -44,6 +44,7 @@
  setInterval(()=>{if(dirty){try{localStorage.setItem(draftKey,JSON.stringify(data));}catch(_){}}},3000);
  window.addEventListener('beforeunload',e=>{if(dirty){try{localStorage.setItem(draftKey,JSON.stringify(data));}catch(_){}e.preventDefault();e.returnValue='';}});
  function preview(){const el=$('preview-content');el.replaceChildren();const q=data.questions[previewIndex];if(!q){el.append(node('p','No hay preguntas.'));return;}el.append(node('p','Pregunta '+(previewIndex+1)+' / '+data.questions.length+' · '+(q.time||data.time_limit_seconds)+' s','make-preview-counter'),node('h2',q.text||'Tu pregunta','question-title'));
+ if(q.media_url&&q.media_type&&q.media_alt){try{const url=new URL(q.media_url);if(url.protocol==='https:'){const a=node('a','Abrir recurso: '+q.media_alt,'btn btn-outline');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';el.append(a);}}catch(_){}}
  const grid=node('div',undefined,'answer-grid');let chosen=new Set();const result=node('p','','make-preview-feedback');const check=()=>{const ok=q.correct.length===chosen.size&&q.correct.every(i=>chosen.has(i));result.textContent=(ok?'¡Correcto!':'Revisa tu respuesta.')+(q.explanation?' '+q.explanation:'');};
  q.options.forEach((x,i)=>{const b=node('button',undefined,'game-answer');b.type='button';b.append(node('span',['▲','◆','●','■'][i%4],'answer-letter'),node('span',x||'Alternativa '+(i+1)));b.onclick=()=>{if(q.type==='multiple_choice'){chosen.has(i)?chosen.delete(i):chosen.add(i);b.classList.toggle('selected',chosen.has(i));}else{chosen=new Set([i]);check();}};grid.append(b);});el.append(grid);if(q.type==='multiple_choice'){const c=node('button','Comprobar','btn btn-primary');c.onclick=check;el.append(c);}el.append(result);const nav=node('div',undefined,'make-toolbar');const prev=node('button','← Anterior','btn btn-outline'),next=node('button','Siguiente →','btn btn-primary');prev.disabled=previewIndex===0;next.disabled=previewIndex>=data.questions.length-1;prev.onclick=()=>{previewIndex--;preview();};next.onclick=()=>{previewIndex++;preview();};nav.append(prev,next);el.append(nav);}
  $('preview-quiz').onclick=()=>{previewIndex=current;preview();$('preview-dialog').showModal();};$('close-preview').onclick=()=>$('preview-dialog').close();
