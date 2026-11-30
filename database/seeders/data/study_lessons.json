@@ -1,0 +1,305 @@
+[
+  {
+    "subject": "matematica",
+    "title": "Ecuaciones de primer grado",
+    "description": "Resuelve una incógnita manteniendo la igualdad.",
+    "notes": "Una ecuación es una igualdad con una incógnita. Para despejar x, realiza la misma operación en ambos lados.\nEjemplo: 2x + 3 = 11. Resta 3: 2x = 8. Divide entre 2: x = 4. Comprueba sustituyendo: 2(4)+3=11.",
+    "video_id": "vCDuL5XpjrM",
+    "video_credit": "Salvador FI",
+    "image_url": "/study-diagrams/lesson-1.svg",
+    "image_alt": "2x + 3 = 11 → 2x = 8 → x = 4",
+    "cards": [
+      {
+        "front": "¿Qué significa despejar?",
+        "back": "Dejar sola la incógnita."
+      },
+      {
+        "front": "¿Cómo se conserva la igualdad?",
+        "back": "Aplicando la misma operación a ambos miembros."
+      },
+      {
+        "front": "¿Cómo compruebo x=4?",
+        "back": "Sustituyo 4 en la ecuación original."
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Resuelve 3x + 2 = 17",
+        "answer": "5",
+        "solution": "Resta 2 a ambos lados: 3x=15. Divide por 3: x=5."
+      },
+      {
+        "prompt": "Resuelve 4x − 8 = 12",
+        "answer": "5",
+        "solution": "Suma 8: 4x=20. Divide entre 4."
+      },
+      {
+        "prompt": "Resuelve x/2 + 1 = 7",
+        "answer": "12",
+        "solution": "Resta 1: x/2=6. Multiplica por 2."
+      }
+    ]
+  },
+  {
+    "subject": "programacion",
+    "title": "Variables y operaciones en Python",
+    "description": "Aprende a almacenar datos y calcular resultados.",
+    "notes": "Una variable es un nombre asociado a un valor. int representa enteros; float, decimales; str, texto. input() recibe texto. Usa int() o float() para convertirlo cuando corresponda.\nEjemplo:\na = 4\nb = 6\nprint((a + b) / 2)  # 5.0",
+    "video_id": "DLikpfc64cA",
+    "video_credit": "freeCodeCamp Español",
+    "image_url": "/study-diagrams/lesson-2.svg",
+    "image_alt": "Entrada → Proceso → Salida",
+    "cards": [
+      {
+        "front": "¿Qué devuelve input()?",
+        "back": "Una cadena de texto (str)."
+      },
+      {
+        "front": "¿Para qué sirve int()?",
+        "back": "Para convertir un valor compatible a entero."
+      },
+      {
+        "front": "¿Qué hace print()?",
+        "back": "Muestra información en la salida."
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "¿Qué imprime print(3 + 4 * 2)?",
+        "answer": "11",
+        "solution": "Primero se multiplica 4*2=8, luego se suma 3."
+      },
+      {
+        "prompt": "¿Qué imprime print(10 // 3)?",
+        "answer": "3",
+        "solution": "// es división entera hacia abajo."
+      },
+      {
+        "prompt": "¿Qué tipo representa 3.5?",
+        "answer": "float",
+        "solution": "Es un número de punto flotante."
+      }
+    ]
+  },
+  {
+    "subject": "ciencias",
+    "title": "Fotosíntesis",
+    "description": "Comprende cómo las plantas producen materia orgánica.",
+    "notes": "La fotosíntesis utiliza energía luminosa para producir azúcares a partir de agua y dióxido de carbono; libera oxígeno. Ocurre en cloroplastos. La clorofila absorbe luz.\nLa ecuación global simplificada es 6 CO₂ + 6 H₂O + luz → C₆H₁₂O₆ + 6 O₂.",
+    "video_id": null,
+    "video_credit": null,
+    "image_url": "/study-diagrams/lesson-3.svg",
+    "image_alt": "Luz + CO₂ + H₂O → Cloroplasto → Azúcares + O₂",
+    "cards": [
+      {
+        "front": "¿Dónde ocurre?",
+        "back": "En los cloroplastos."
+      },
+      {
+        "front": "¿Qué pigmento capta luz?",
+        "back": "Clorofila."
+      },
+      {
+        "front": "¿Qué gas se libera?",
+        "back": "Oxígeno."
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "¿Qué gas consume la planta en la fotosíntesis?",
+        "answer": "dióxido de carbono",
+        "solution": "El CO₂ aporta carbono para producir azúcares."
+      },
+      {
+        "prompt": "¿Qué fuente aporta energía?",
+        "answer": "luz",
+        "solution": "La energía luminosa impulsa el proceso."
+      }
+    ]
+  },
+  {
+    "subject": "idiomas",
+    "title": "Inglés: verbo to be",
+    "description": "Practica am, is y are en presente.",
+    "notes": "To be significa ser o estar. I am; he/she/it is; you/we/they are. Para negar, añade not. En preguntas, coloca el verbo antes del sujeto.\nEjemplos: I am a student. She is happy. Are you ready?",
+    "video_id": "NAVz0yfBZGo",
+    "video_credit": "Video educativo de YouTube",
+    "image_url": "/study-diagrams/lesson-4.svg",
+    "image_alt": "I → am → He / She / It → is → You / We / They → are",
+    "cards": [
+      {
+        "front": "I ... a student.",
+        "back": "am"
+      },
+      {
+        "front": "She ... happy.",
+        "back": "is"
+      },
+      {
+        "front": "They ... friends.",
+        "back": "are"
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "Completa: We ___ students.",
+        "answer": "are",
+        "solution": "Con we se usa are."
+      },
+      {
+        "prompt": "Completa: He ___ tired.",
+        "answer": "is",
+        "solution": "Con he se usa is."
+      },
+      {
+        "prompt": "Completa: I ___ from Peru.",
+        "answer": "am",
+        "solution": "Con I se usa am."
+      }
+    ]
+  },
+  {
+    "subject": "redes",
+    "title": "Redes LAN y dispositivos",
+    "description": "Distingue switch, router y punto de acceso.",
+    "notes": "Una LAN conecta equipos en un área limitada. Un switch conecta dispositivos dentro de una red local y reenvía tramas. Un router comunica redes diferentes y actúa como puerta de enlace. Un punto de acceso ofrece conectividad inalámbrica.\nEjemplo: PC → switch → router → otra red.",
+    "video_id": null,
+    "video_credit": null,
+    "image_url": "/study-diagrams/lesson-5.svg",
+    "image_alt": "PC → Switch → Router",
+    "cards": [
+      {
+        "front": "¿Qué es LAN?",
+        "back": "Red de área local."
+      },
+      {
+        "front": "¿Qué conecta redes distintas?",
+        "back": "Router."
+      },
+      {
+        "front": "¿Qué conecta equipos en una LAN?",
+        "back": "Switch."
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "¿Qué dispositivo comunica dos redes IP?",
+        "answer": "router",
+        "solution": "El router reenvía paquetes entre redes."
+      },
+      {
+        "prompt": "¿Qué dispositivo conecta varios equipos Ethernet en la misma LAN?",
+        "answer": "switch",
+        "solution": "El switch reenvía tramas dentro de la red."
+      }
+    ]
+  },
+  {
+    "subject": "historia",
+    "title": "Independencia del Perú",
+    "description": "Repasa el proceso y sus fechas principales.",
+    "notes": "El 28 de julio de 1821 José de San Martín proclamó la independencia del Perú en Lima. El proceso militar continuó. Las batallas de Junín (6 de agosto de 1824) y Ayacucho (9 de diciembre de 1824) fueron decisivas para consolidar la independencia.",
+    "video_id": null,
+    "video_credit": null,
+    "image_url": "/study-diagrams/lesson-6.svg",
+    "image_alt": "1821 · Proclamación → 1824 · Junín → 1824 · Ayacucho",
+    "cards": [
+      {
+        "front": "¿Cuándo se proclamó la independencia?",
+        "back": "28 de julio de 1821."
+      },
+      {
+        "front": "¿Quién la proclamó en Lima?",
+        "back": "José de San Martín."
+      },
+      {
+        "front": "¿En qué año fue Ayacucho?",
+        "back": "1824."
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "¿En qué año se proclamó la independencia?",
+        "answer": "1821",
+        "solution": "La proclamación en Lima fue el 28 de julio de 1821."
+      },
+      {
+        "prompt": "¿En qué año ocurrieron las batallas de Junín y Ayacucho?",
+        "answer": "1824",
+        "solution": "Ambas fueron decisivas durante 1824."
+      }
+    ]
+  },
+  {
+    "subject": "geografia",
+    "title": "Latitud y longitud",
+    "description": "Aprende a localizar puntos en el planeta.",
+    "notes": "La latitud mide la distancia angular al ecuador, de 0° a 90° norte o sur. La longitud mide la distancia angular al meridiano de Greenwich, de 0° a 180° este u oeste. Ambas permiten localizar un punto.",
+    "video_id": null,
+    "video_credit": null,
+    "image_url": "/study-diagrams/lesson-7.svg",
+    "image_alt": "Ecuador · 0° → Latitud N / S → Longitud E / O",
+    "cards": [
+      {
+        "front": "¿Referencia de latitud?",
+        "back": "Ecuador."
+      },
+      {
+        "front": "¿Referencia de longitud?",
+        "back": "Meridiano de Greenwich."
+      },
+      {
+        "front": "¿Latitud máxima?",
+        "back": "90 grados."
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "¿Cuál es la latitud del ecuador?",
+        "answer": "0",
+        "solution": "El ecuador es el paralelo de referencia de 0°."
+      },
+      {
+        "prompt": "¿Qué coordenada indica este u oeste?",
+        "answer": "longitud",
+        "solution": "La longitud se mide respecto a Greenwich."
+      }
+    ]
+  },
+  {
+    "subject": "tecnologia",
+    "title": "Sistemas operativos",
+    "description": "Identifica los servicios esenciales de un sistema operativo.",
+    "notes": "Un sistema operativo administra los recursos del equipo y ofrece servicios a las aplicaciones. Gestiona procesos, memoria, archivos y dispositivos. Windows, Linux y Android son ejemplos de sistemas operativos.",
+    "video_id": null,
+    "video_credit": null,
+    "image_url": "/study-diagrams/lesson-8.svg",
+    "image_alt": "Aplicaciones → Sistema operativo → Hardware",
+    "cards": [
+      {
+        "front": "¿Qué gestiona la memoria?",
+        "back": "El sistema operativo."
+      },
+      {
+        "front": "¿Qué es un proceso?",
+        "back": "Un programa en ejecución."
+      },
+      {
+        "front": "¿Qué organiza archivos?",
+        "back": "El sistema de archivos."
+      }
+    ],
+    "exercises": [
+      {
+        "prompt": "¿Qué software administra recursos del equipo?",
+        "answer": "sistema operativo",
+        "solution": "Coordina hardware y aplicaciones."
+      },
+      {
+        "prompt": "¿Qué es Linux: navegador o sistema operativo (familia)?",
+        "answer": "sistema operativo",
+        "solution": "Linux es un núcleo usado en sistemas operativos como Ubuntu."
+      }
+    ]
+  }
+]

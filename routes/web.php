@@ -10,11 +10,21 @@ use Illuminate\Http\Request;
 use App\Models\GameRoom;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Controllers\DiscoverController;
+use App\Http\Controllers\StudyController;
 
 Route::get('/', fn()=>view('home'))->name('home');
 Route::get('/explorar/discover', [DiscoverController::class,'index'])->name('discover');
 Route::get('/descubrir/{quiz}', [DiscoverController::class,'show'])->name('discover.show');
 Route::post('/descubrir/{quiz}/favorito', [DiscoverController::class,'favorite'])->middleware('auth')->name('discover.favorite');
+Route::get('/explorar/learn',[StudyController::class,'index'])->name('study');
+Route::middleware('auth')->group(function(){
+    Route::get('/estudio/crear',[StudyController::class,'create'])->name('study.create');
+    Route::post('/estudio',[StudyController::class,'store'])->name('study.store');
+    Route::get('/estudio/{lesson}/editar',[StudyController::class,'edit'])->name('study.edit');
+    Route::put('/estudio/{lesson}',[StudyController::class,'update'])->name('study.update');
+    Route::delete('/estudio/{lesson}',[StudyController::class,'destroy'])->name('study.destroy');
+});
+Route::get('/estudio/{lesson}',[StudyController::class,'show'])->whereNumber('lesson')->name('study.show');
 Route::get('/explorar/{section}', [WorkspaceController::class,'index'])->whereIn('section',['discover','learn','present','make'])->name('workspace');
 Route::get('/practicar/{quiz}', [WorkspaceController::class,'practice'])->name('workspace.practice');
 Route::get('/salas-publicas',[RoomController::class,'index'])->name('rooms.index');
