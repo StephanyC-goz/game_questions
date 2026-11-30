@@ -21,6 +21,7 @@ class QuestionController
     public function store(Request $request, Quiz $quiz): RedirectResponse
     {
         $this->authorizeQuiz($quiz);
+        abort_if($quiz->rooms()->exists(),409,'Duplica el cuestionario antes de editarlo.');
         $data=$this->validateQuestion($request);
         $question=$quiz->questions()->create([
             'category'=>$data['category'] ?? 'General','question_text'=>$data['question_text'],
@@ -47,6 +48,7 @@ class QuestionController
     public function update(Request $request, Question $question): RedirectResponse
     {
         $this->authorizeQuiz($question->quiz);
+        abort_if($question->quiz->rooms()->exists(),409,'Duplica el cuestionario antes de editarlo.');
         $data=$this->validateQuestion($request);
         $question->update([
             'category'=>$data['category'] ?? 'General','question_text'=>$data['question_text'],
@@ -64,6 +66,7 @@ class QuestionController
     {
         $this->authorizeQuiz($question->quiz);
         $quiz=$question->quiz;
+        abort_if($quiz->rooms()->exists(),409,'Duplica el cuestionario antes de editarlo.');
         $question->delete();
         return back()->with('success','Pregunta eliminada.');
     }
@@ -89,7 +92,7 @@ class QuestionController
         foreach ($correct as $index) {
             if ((int)$index >= $optionCount) throw ValidationException::withMessages(['correct'=>'La respuesta correcta seleccionada no existe.']);
         }
-        if ($data['question_type']==='single_choice' && count($correct)!==1) {
+        if ($data['question_type']!=='multiple_choice' && count($correct)!==1) {
             throw ValidationException::withMessages(['correct'=>'Selecciona exactamente una respuesta correcta.']);
         }
         if ($data['question_type']==='true_false' && $optionCount!==2) {

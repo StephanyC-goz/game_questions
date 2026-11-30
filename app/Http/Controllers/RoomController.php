@@ -74,11 +74,20 @@ class RoomController
     {
         $data=$request->validate(['code'=>['required','string','size:6'],'display_name'=>['required','string','max:40'],'password'=>['nullable','string','max:64'],'avatar'=>['nullable','string','max:12']]);
         $room=$this->findRoom($data['code']);
-        if($room->status!=='lobby') return back()->withErrors(['code'=>'Esta partida ya comenzó o terminó.']);
+        if($this->isHost($room)||$this->participantFor($room))return redirect()->route('rooms.show',$room->code);
+        if($room->status!=='lobby' && !Auth::check())return back()->withErrors(['code'=>'Esta partida ya comenzó o terminó.']);
         if($room->visibility==='private' && $room->password_hash && !Hash::check($data['password'] ?? '',$room->password_hash)) return back()->withErrors(['password'=>'La contraseña no es correcta.']);
-        if($room->participants()->count()>=$room->max_players) return back()->withErrors(['code'=>'La sala alcanzó su límite de participantes.']);
         $token=Str::random(64);
-        $participant=$room->participants()->create(['user_id'=>Auth::id(),'display_name'=>$data['display_name'],'avatar'=>$data['avatar'] ?? '🎮','session_token'=>hash('sha256',$token),'score'=>0,'joined_at'=>now(),'last_seen_at'=>now()]);
+        DB::transaction(function()use($room,$data,$token){
+            $locked=GameRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            if(Auth::check()){
+                $existing=$locked->participants()->where('user_id',Auth::id())->first();
+                if($existing){$existing->update(['session_token'=>hash('sha256',$token),'last_seen_at'=>now()]);return;}
+            }
+            if($locked->status!=='lobby')throw \Illuminate\Validation\ValidationException::withMessages(['code'=>'Esta partida ya comenzó o terminó.']);
+            if($locked->participants()->count()>=$locked->max_players)throw \Illuminate\Validation\ValidationException::withMessages(['code'=>'La sala alcanzó su límite de participantes.']);
+            $locked->participants()->create(['user_id'=>Auth::id(),'display_name'=>$data['display_name'],'avatar'=>$data['avatar'] ?? '🎮','session_token'=>hash('sha256',$token),'score'=>0,'joined_at'=>now(),'last_seen_at'=>now()]);
+        });
         $request->session()->put('playlab_participants.'.$room->code,$token);
         return redirect()->route('rooms.show',$room->code);
     }
@@ -95,7 +104,8 @@ class RoomController
             $activeQuestion = $this->currentQuestion($room);
             $limit = $activeQuestion?->time_limit_seconds ?: $room->quiz->time_limit_seconds;
             if ($activeQuestion && now()->greaterThanOrEqualTo($room->question_started_at->copy()->addSeconds($limit))) {
-                $room->update(['question_phase' => 'reveal', 'question_closed_at' => now()]);
+                GameRoom::whereKey($room->id)->where('status','running')->where('question_phase','question')->where('current_question_index',$room->current_question_index)->update(['question_phase'=>'reveal','question_closed_at'=>now()]);
+                $room->refresh();
             }
         }
 
@@ -104,7 +114,7 @@ class RoomController
         $data=[
             'code'=>$room->code,'title'=>$room->title,'status'=>$room->status,'phase'=>$room->question_phase,
             'current_index'=>$room->current_question_index,'total_questions'=>count($room->question_order ?? []),
-            'participants'=>$room->participants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]),
+            'participants'=>$room->participants->map(fn($p)=>['id'=>$p->id,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$room->question_phase==='question' && $room->status==='running' ? 0 : $p->score]),
             'is_host'=>$isHost,'my_participant_id'=>$participant?->id,
             'started_at'=>$room->question_started_at?->toIso8601String(),
             'closed_at'=>$room->question_closed_at?->toIso8601String(),
@@ -133,23 +143,26 @@ class RoomController
                     'explanation'=>$question->explanation,
                     'options'=>collect($order)->map(fn($id)=>['id'=>$id,'text'=>$options[$id]->option_text ?? ''])->values(),
                     'correct_option_ids'=>$question->options()->where('is_correct',true)->pluck('id'),
-                    'answer_summary'=>$this->answerSummary($room,$question)
+                    'answer_summary'=>$isHost ? $this->answerSummary($room,$question) : [],
+                    'my_result'=>$participant ? $room->answers()->where('game_participant_id',$participant->id)->where('question_id',$question->id)->first(['is_correct','points_awarded']) : null
                 ];
             }
         }
-        $data['leaderboard']=$room->participants->take(10)->values()->map(fn($p,$i)=>['position'=>$i+1,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]);
-        return response()->json($data);
+        $data['leaderboard']=($room->status==='running' && $room->question_phase==='question' ? collect() : $room->participants)->take(10)->values()->map(fn($p,$i)=>['position'=>$i+1,'name'=>$p->display_name,'avatar'=>$p->avatar,'score'=>$p->score]);
+        return response()->json($data)->header('Cache-Control','private, no-store');
     }
 
     public function answer(Request $request,string $code): JsonResponse
     {
-        $room=$this->findRoom($code);
+        return DB::transaction(function() use($request,$code){
+        $room=GameRoom::where('code',Str::upper($code))->lockForUpdate()->firstOrFail();
         abort_unless($room->status==='running' && $room->question_phase==='question',409,'La pregunta ya no está recibiendo respuestas.');
         $participant=$this->participantFor($room);
         abort_unless($participant,403);
         $question=$this->currentQuestion($room);
         abort_unless($question,409);
         $data=$request->validate(['option_ids'=>['required','array','min:1','max:6'],'option_ids.*'=>['required','integer','distinct','exists:question_options,id']]);
+        if($question->question_type!=='multiple_choice' && count($data['option_ids'])!==1)abort(422,'Selecciona una sola alternativa.');
         $selected=collect($data['option_ids'])->map(fn($v)=>(int)$v)->sort()->values();
         $valid=$question->options()->pluck('id')->map(fn($v)=>(int)$v)->sort()->values();
         abort_unless($selected->diff($valid)->isEmpty(),422,'Alternativa no válida para esta pregunta.');
@@ -166,14 +179,15 @@ class RoomController
             GameAnswer::create(['game_room_id'=>$room->id,'game_participant_id'=>$participant->id,'question_id'=>$question->id,'selected_option_ids'=>$selected->all(),'is_correct'=>$isCorrect,'points_awarded'=>$points,'response_time_ms'=>$elapsed,'answered_at'=>now()]);
             $participant->increment('score',$points);
         });
-        return response()->json(['saved'=>true,'is_correct'=>$isCorrect,'points_awarded'=>$points]);
+        return response()->json(['saved'=>true]);
+        });
     }
 
     public function start(string $code): RedirectResponse
     {
         $room=$this->findRoom($code);$this->authorizeHost($room);
         abort_unless($room->status==='lobby',409);
-        $room->update(['status'=>'running','question_phase'=>'question','current_question_index'=>0,'started_at'=>now(),'question_started_at'=>now(),'question_closed_at'=>null]);
+        abort_unless(GameRoom::whereKey($room->id)->where('status','lobby')->update(['status'=>'running','question_phase'=>'question','current_question_index'=>0,'started_at'=>now(),'question_started_at'=>now(),'question_closed_at'=>null]),409);
         return back()->with('success','¡Partida iniciada!');
     }
 
@@ -181,7 +195,7 @@ class RoomController
     {
         $room=$this->findRoom($code);$this->authorizeHost($room);
         abort_unless($room->status==='running',409);
-        $room->update(['question_phase'=>'reveal','question_closed_at'=>now()]);
+        abort_unless(GameRoom::whereKey($room->id)->where('status','running')->where('question_phase','question')->where('current_question_index',$room->current_question_index)->update(['question_phase'=>'reveal','question_closed_at'=>now()]),409);
         return back();
     }
 
@@ -189,11 +203,12 @@ class RoomController
     {
         $room=$this->findRoom($code);$this->authorizeHost($room);
         abort_unless($room->status==='running' && $room->question_phase==='reveal',409);
+        $transition=GameRoom::whereKey($room->id)->where('status','running')->where('question_phase','reveal')->where('current_question_index',$room->current_question_index);
         $next=$room->current_question_index+1;
         if($next>=count($room->question_order ?? [])){
-            $room->update(['status'=>'finished','question_phase'=>'finished']);
+            abort_unless($transition->update(['status'=>'finished','question_phase'=>'finished']),409);
         }else{
-            $room->update(['current_question_index'=>$next,'question_phase'=>'question','question_started_at'=>now(),'question_closed_at'=>null]);
+            abort_unless($transition->update(['current_question_index'=>$next,'question_phase'=>'question','question_started_at'=>now(),'question_closed_at'=>null]),409);
         }
         return back();
     }
@@ -206,7 +221,7 @@ class RoomController
     }
 
     private function findRoom(string $code): GameRoom { return GameRoom::with(['quiz.questions.options'])->where('code',Str::upper($code))->firstOrFail(); }
-    private function isHost(GameRoom $room): bool { return Auth::check() && (Auth::id()===$room->host_id || (Auth::user()->role ?? '')==='admin'); }
+    private function isHost(GameRoom $room): bool { return Auth::check() && ((int)Auth::id()===(int)$room->host_id || (Auth::user()->role ?? '')==='admin'); }
     private function authorizeHost(GameRoom $room): void { abort_unless($this->isHost($room),403); }
     private function participantFor(GameRoom $room): ?GameParticipant
     {

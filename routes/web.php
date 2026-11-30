@@ -13,6 +13,7 @@ use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\StudyController;
 use App\Http\Controllers\PresentController;
 use App\Http\Controllers\MakeController;
+use App\Http\Controllers\CommunityController;
 
 Route::get('/', fn()=>view('home'))->name('home');
 Route::get('/explorar/discover', [DiscoverController::class,'index'])->name('discover');
@@ -46,6 +47,15 @@ Route::middleware('auth')->group(function(){
     Route::post('/crear/editor',[MakeController::class,'save'])->name('make.save');
     Route::put('/crear/editor/{quiz}',[MakeController::class,'save'])->name('make.update');
     Route::post('/crear/generar',[MakeController::class,'generate'])->middleware('throttle:3,1')->name('make.generate');
+});
+Route::middleware('auth')->group(function(){
+ Route::get('/perfil',[CommunityController::class,'profile'])->name('profile');
+ Route::post('/perfil',[CommunityController::class,'updateProfile'])->name('profile.update');
+ Route::post('/descubrir/{quiz}/valoracion',[CommunityController::class,'review'])->middleware('throttle:15,1')->name('community.review');
+ Route::post('/descubrir/{quiz}/reporte',[CommunityController::class,'report'])->middleware('throttle:5,1')->name('community.report');
+ Route::get('/administracion',[CommunityController::class,'admin'])->name('community.admin');
+ Route::post('/administracion/reportes/{report}',[CommunityController::class,'moderate'])->name('community.moderate');
+ Route::post('/estudio/{lesson}/progreso',[CommunityController::class,'progress'])->middleware('throttle:60,1')->name('study.progress');
 });
 Route::get('/explorar/{section}', [WorkspaceController::class,'index'])->whereIn('section',['discover','learn','present','make'])->name('workspace');
 Route::get('/practicar/{quiz}', [WorkspaceController::class,'practice'])->name('workspace.practice');

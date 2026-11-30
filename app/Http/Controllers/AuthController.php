@@ -37,6 +37,7 @@ class AuthController
             'password'=>['required','confirmed',PasswordRule::min(10)],
         ]);
         $user = User::create(['name'=>$data['name'],'email'=>$data['email'],'password'=>Hash::make($data['password']),'role'=>'host']);
+        $user->forceFill(['role'=>'host'])->save();
         Auth::login($user);
         $request->session()->regenerate();
         return redirect()->route('dashboard')->with('success','Tu cuenta está lista.');

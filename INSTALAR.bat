@@ -1,21 +1,19 @@
 @echo off
 setlocal EnableExtensions
-title PlayLab - Preparar Laravel 13 en la carpeta principal
+title Cojud - Preparar Laravel 13 en la carpeta principal
 
 set "ROOT=%~dp0"
 set "TEMP_PROJECT="
 
 echo.
 echo  ============================================
-echo        PLAYLAB - INSTALADOR LARAVEL 13
+echo        COJUD - INSTALADOR LARAVEL 13
 echo  ============================================
 echo.
 echo Este instalador prepara Laravel dentro de:
 echo %ROOT%
 echo.
 
-REM Si artisan ya existe, el framework ya fue copiado. Continuar con la preparacion.
-if exist "%ROOT%artisan" goto finish_setup
 
 where composer >nul 2>nul
 if errorlevel 1 (
@@ -31,6 +29,13 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+
+php -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"
+if errorlevel 1 (
+ echo ERROR: Laravel 13 requiere PHP 8.3 o superior.
+ goto error
+)
+if exist "%ROOT%artisan" goto finish_setup
 
 REM Reutilizar el Laravel temporal creado por una instalacion interrumpida.
 for /d %%D in ("%TEMP%\playlab-laravel13-*") do (
@@ -58,7 +63,7 @@ if not exist "%TEMP_PROJECT%\artisan" (
 
 echo.
 echo [2/7] Copiando los archivos base a la carpeta principal...
-echo Se conservaran todos los archivos existentes de PlayLab y Git.
+echo Se conservaran todos los archivos existentes de Cojud y Git.
 REM /XC /XN /XO evita reemplazar archivos que ya existan en el repositorio.
 REM Solo se copian archivos que aun no existen en el destino.
 REM No copiamos vendor, node_modules, .git ni el .env temporal.
@@ -100,8 +105,11 @@ if errorlevel 1 goto error
 
 echo.
 echo Generando la clave de aplicacion...
-php artisan key:generate --force
-if errorlevel 1 goto error
+findstr /R /C:"^APP_KEY=base64:." "%ROOT%.env" >nul
+if errorlevel 1 (
+ php artisan key:generate --force
+ if errorlevel 1 goto error
+)
 
 echo.
 echo [5/7] Configurando MySQL y creando la base de datos...
@@ -138,7 +146,12 @@ where npm >nul 2>nul
 if errorlevel 1 (
   echo AVISO: npm no aparece en PATH. La preparacion PHP y MySQL termino.
   echo Instala Node.js LTS y luego ejecuta: npm install ^&^& npm run build
-  goto success
+  goto error
+)
+node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 24 ? 0 : 1)"
+if errorlevel 1 (
+ echo ERROR: Activa Node.js 24 LTS en Laragon y vuelve a ejecutar.
+ goto error
 )
 call npm install
 if errorlevel 1 goto error
@@ -149,7 +162,7 @@ if errorlevel 1 goto error
 if exist "%TEMP_PROJECT%" rmdir /S /Q "%TEMP_PROJECT%" >nul 2>nul
 echo.
 echo  ============================================
-echo       PLAYLAB QUEDO PREPARADO EN LA RAIZ
+echo       COJUD QUEDO PREPARADO EN LA RAIZ
 echo  ============================================
 echo.
 echo La base de datos MySQL playlab fue creada/verificada por codigo.

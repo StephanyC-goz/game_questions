@@ -75,6 +75,7 @@
   }
 
   function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const layer = document.createElement('div');
     layer.className = 'confetti-layer';
     for (let index = 0; index < 90; index++) {
@@ -130,11 +131,8 @@
     answerSubmitted = true;
     try {
       const result = await post(cfg.answerUrl, { option_ids: optionIds });
-      feedbackCorrect = Boolean(result.is_correct);
-      feedbackText = result.is_correct
-        ? '✅ ¡Correcto! +' + Number(result.points_awarded).toLocaleString('es-PE') + ' puntos'
-        : '❌ No es correcto. ¡Sigue atento!';
-      sfx(result.is_correct ? 'correct' : 'wrong');
+      feedbackText = '✓ Respuesta registrada. Espera la revelación.';
+      tone(550);
     } catch (error) {
       answerSubmitted = false;
       feedbackCorrect = false;
@@ -211,10 +209,10 @@
           '<span class="answer-letter">' + String.fromCharCode(65 + index) + '</span>' +
           esc(option.text) + (isCorrect ? ' ✓' : '') + '</div>';
       }).join('') + '</div><div class="reveal-banner">✓ ' +
-      (question.answer_summary?.filter(answer => answer.correct).length || 0) +
-      ' respuestas correctas</div>' +
+      (host ? (question.answer_summary?.filter(answer => answer.correct).length || 0) + ' respuestas correctas' : 'Respuesta correcta revelada') + '</div>' +
       (question.explanation ? '<p>' + esc(question.explanation) + '</p>' : '') +
-      '<h3>Respuestas de los participantes</h3><div class="summary-list">' +
+      (!host && question.my_result ? '<p class="notice notice-info">' + (question.my_result.is_correct ? '✓ Correcto · +' + Number(question.my_result.points_awarded) + ' puntos' : 'Respuesta incorrecta') + '</p>' : '') +
+      (host ? '<h3>Respuestas de los participantes</h3>' : '') + '<div class="summary-list">' +
       (question.answer_summary || []).map(answer =>
         '<div class="summary-row"><strong>' + (answer.correct ? '✅' : '❌') + ' ' +
         esc(answer.name) + '</strong><span>' + Number(answer.points || 0).toLocaleString('es-PE') +
@@ -251,7 +249,7 @@
     if (busy) return;
     busy = true;
     try {
-      const response = await fetch(cfg.stateUrl, { headers: { 'Accept': 'application/json' } });
+      const response = await fetch(cfg.stateUrl, { cache:'no-store', headers: { 'Accept': 'application/json' } });
       if (!response.ok) throw new Error('No se pudo sincronizar la sala.');
       const next = await response.json();
       const nextKey = next.status + ':' + next.phase + ':' + next.current_index;
@@ -272,11 +270,13 @@
       }
 
       state = next;
+      document.getElementById('connection-status')?.replaceChildren('Conectado');
       if (next.status === 'finished' || next.phase === 'finished') renderFinished();
       else if (next.status === 'lobby') renderLobby();
       else if (next.phase === 'reveal') renderReveal();
       else renderQuestion();
     } catch (error) {
+      document.getElementById('connection-status')?.replaceChildren('Reconectando…');
       stage.innerHTML = '<div class="notice notice-info">' + esc(error.message) +
         ' <button class="btn btn-outline btn-sm" onclick="location.reload()">Reintentar</button></div>';
     } finally {

@@ -9,19 +9,20 @@
     @vite(['resources/css/app.css','resources/js/app.js'])
 </head>
 <body class="@yield('body-class', '')"><div class="app-shell">
-<header class="topbar">
+<a class="skip-link" href="#main-content">Saltar al contenido</a><header class="topbar">
 <a class="brand" href="{{ route('home') }}"><span class="brand-mark">✦</span><span>Co<span class="brand-accent">jud</span></span></a>
 <nav class="main-nav" aria-label="Navegación principal"><a class="nav-discover" href="{{ route('discover') }}" @if(request()->routeIs('discover*')) aria-current="page" @endif>✦ Descubrir</a><a class="nav-learn" href="{{ route('workspace','learn') }}">▤ Estudiar</a><a class="nav-present" href="{{ route('present') }}" @if(request()->routeIs('present*')) aria-current="page" @endif>▶ Presentar</a><a class="nav-create" href="{{ route('make') }}" @if(request()->routeIs('make*')) aria-current="page" @endif>＋ Crear</a><a class="nav-join" href="{{ route('home') }}">▦ Unirse</a>@auth<a href="{{ route('dashboard') }}">Mi panel</a>@endauth</nav>
 @if((request()->routeIs('discover*') || request()->routeIs('study*') || request()->routeIs('present*')) && !request()->routeIs('discover.favorite'))
 <form class="discover-global-search" method="GET" action="{{ route('discover') }}"><input name="q" aria-label="Buscar contenido público" placeholder="Buscar contenido público" maxlength="100" value="{{ request('q') }}"><button type="submit" aria-label="Buscar">⌕</button></form>
 @endif
-<div class="nav-actions">@auth
-<span class="user-chip"><span class="avatar-dot">{{ mb_substr(auth()->user()->name,0,1) }}</span><span>{{ auth()->user()->name }}</span>@if((auth()->user()->role ?? '')==='admin')<span class="admin-tag">ADMIN</span>@endif</span>
+<div class="nav-actions"><button type="button" id="theme-toggle" class="btn btn-ghost btn-sm" aria-label="Cambiar tema">☾</button>@auth
+<a class="user-chip" href="{{ route('profile') }}"><span class="avatar-dot">{{ mb_substr(auth()->user()->name,0,1) }}</span><span>{{ auth()->user()->name }}</span>@if((auth()->user()->role ?? '')==='admin')<span class="admin-tag">ADMIN</span>@endif</a>
+@if(auth()->user()->role==='admin')<a class="btn btn-ghost btn-sm" href="{{ route('community.admin') }}">Administración</a>@endif
 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-ghost btn-sm">Salir</button></form>
 @else<a class="btn btn-ghost btn-sm" href="{{ route('login') }}">Ingresar</a><a class="btn btn-primary btn-sm" href="{{ route('register') }}">Crear cuenta</a>@endauth</div>
 </header>
 @if(session('success'))<div class="flash flash-success">✓ {{ session('success') }}</div>@endif
 @if($errors->any())<div class="flash flash-error"><strong>Revisa estos datos:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<main class="page-content">@yield('content')</main>
+<main class="page-content" id="main-content">@yield('content')</main>
 <footer class="site-footer"><span>✦ Cojud</span><span>Aprender también puede ser una competencia divertida.</span></footer>
-</div></body></html>
+</div><script>(()=>{const b=document.getElementById('theme-toggle');function apply(t){document.documentElement.dataset.theme=t;b.textContent=t==='dark'?'☀':'☾';b.setAttribute('aria-pressed',String(t==='dark'));}let t='light';try{t=localStorage.getItem('cojud.theme')||'light';}catch(_){}apply(t);b.onclick=()=>{t=t==='dark'?'light':'dark';apply(t);try{localStorage.setItem('cojud.theme',t);}catch(_){}};})();</script></body></html>

@@ -66,6 +66,7 @@ class QuizController
         $data['is_listed']=$request->boolean('is_listed');
         $data['randomize_answers']=$request->boolean('randomize_answers');
         $data['is_published']=$request->boolean('is_published');
+        if($quiz->rooms()->exists())throw \Illuminate\Validation\ValidationException::withMessages(['title'=>'Este cuestionario tiene partidas registradas. Usa Crear para duplicarlo antes de editar.']);
         $quiz->update($data);
         return redirect()->route('quizzes.index')->with('success','Cuestionario actualizado.');
     }
@@ -74,6 +75,7 @@ class QuizController
     {
         abort_unless($quiz->user_id===Auth::id() || (Auth::user()->role ?? '')==='admin',403);
         abort_if($quiz->is_template,403,'La plantilla de demostración está protegida.');
+        abort_if($quiz->rooms()->exists(),409,'El cuestionario tiene partidas registradas.');
         $quiz->delete();
         return back()->with('success','Cuestionario eliminado.');
     }
